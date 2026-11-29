@@ -1,0 +1,286 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   GDG on Campus SECE – Design System
+   --------------------------------------------------------------------------
+   1. Semantic theme variables (:root = Light Mode, .dark = Dark Mode)
+   2. Static design tokens (@theme)
+   3. Semantic tokens exposed to Tailwind (@theme inline)
+   4. Base styles, utilities, motion preferences
+   ========================================================================== */
+
+/* 1. Semantic theme variables --------------------------------------------- */
+/* Light Mode (default root) */
+:root {
+  color-scheme: light;
+
+  --background: #f8fafd;
+  --surface: #ffffff;
+  --surface-elevated: #f0f4f9;
+  --surface-hover: #e8eef6;
+  --border: #e1e6ee;
+  --border-strong: #c8d1df;
+
+  --foreground: #1a1e24;
+  --foreground-muted: #535f71;
+  --foreground-subtle: #7a889e;
+
+  --ring: #4285f4;
+
+  /* Motion durations */
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+  --duration-slower: 700ms;
+}
+
+/* Dark Mode (activated by .dark on <html>) */
+.dark {
+  color-scheme: dark;
+
+  --background: #07080c;
+  --surface: #0d1016;
+  --surface-elevated: #141821;
+  --surface-hover: #1a1f2a;
+  --border: #1f2531;
+  --border-strong: #2d3545;
+
+  --foreground: #eef1f6;
+  --foreground-muted: #a2abba;
+  --foreground-subtle: #687184;
+
+  --ring: #8ab4f8;
+}
+
+/* 2. Static design tokens ------------------------------------------------- */
+@theme {
+  /* Google-inspired brand palette */
+  --color-google-blue: #4285f4;
+  --color-google-blue-light: #8ab4f8;
+  --color-google-blue-dark: #1a73e8;
+  --color-google-red: #ea4335;
+  --color-google-red-light: #f28b82;
+  --color-google-red-dark: #c5221f;
+  --color-google-yellow: #fbbc04;
+  --color-google-yellow-light: #fdd663;
+  --color-google-yellow-dark: #e37400;
+  --color-google-green: #34a853;
+  --color-google-green-light: #81c995;
+  --color-google-green-dark: #188038;
+
+  /* Display type scale (fluid) */
+  --text-display-2xl: clamp(3rem, 2rem + 4.5vw, 5.75rem);
+  --text-display-2xl--line-height: 1.02;
+  --text-display-2xl--letter-spacing: -0.035em;
+  --text-display-xl: clamp(2.5rem, 1.75rem + 3.25vw, 4.5rem);
+  --text-display-xl--line-height: 1.05;
+  --text-display-xl--letter-spacing: -0.03em;
+  --text-display-lg: clamp(2rem, 1.5rem + 2.25vw, 3.5rem);
+  --text-display-lg--line-height: 1.1;
+  --text-display-lg--letter-spacing: -0.025em;
+  --text-display-md: clamp(1.625rem, 1.3rem + 1.4vw, 2.5rem);
+  --text-display-md--line-height: 1.15;
+  --text-display-md--letter-spacing: -0.02em;
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.7;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1;
+  --text-eyebrow--letter-spacing: 0.14em;
+
+  /* Layout widths */
+  --container-narrow: 48rem;
+  --container-content: 76rem;
+  --container-wide: 90rem;
+
+  /* Semantic spacing */
+  --spacing-gutter: 1.5rem;
+  --spacing-section-sm: 4.5rem;
+  --spacing-section: 7.5rem;
+  --spacing-nav: 4rem;
+
+  /* Radius */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
+
+  /* Elevation */
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.08), 0 4px 16px -4px rgb(0 0 0 / 0.06);
+  --shadow-elevated: 0 1px 0 rgb(255 255 255 / 0.6) inset,
+    0 12px 32px -8px rgb(0 0 0 / 0.12);
+  --shadow-glow-blue: 0 0 0 1px rgb(66 133 244 / 0.35),
+    0 8px 32px -8px rgb(66 133 244 / 0.45);
+  --shadow-glow-red: 0 0 0 1px rgb(234 67 53 / 0.35),
+    0 8px 32px -8px rgb(234 67 53 / 0.4);
+  --shadow-glow-yellow: 0 0 0 1px rgb(251 188 4 / 0.35),
+    0 8px 32px -8px rgb(251 188 4 / 0.35);
+  --shadow-glow-green: 0 0 0 1px rgb(52 168 83 / 0.35),
+    0 8px 32px -8px rgb(52 168 83 / 0.4);
+
+  /* Easing */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+
+  /* Keyframe animations */
+  --animate-fade-up: fade-up var(--duration-slower) var(--ease-emphasized) both;
+  --animate-fade-in: fade-in var(--duration-slow) var(--ease-standard) both;
+  --animate-pulse-dot: pulse-dot 2s var(--ease-standard) infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes pulse-dot {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.45;
+      transform: scale(0.85);
+    }
+  }
+}
+
+/* 3. Semantic tokens & fonts (resolved at runtime) ------------------------ */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-hover: var(--surface-hover);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-foreground: var(--foreground);
+  --color-foreground-muted: var(--foreground-muted);
+  --color-foreground-subtle: var(--foreground-subtle);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif,
+    system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo,
+    monospace;
+}
+
+/* 4. Base ----------------------------------------------------------------- */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: rgb(66 133 244 / 0.3);
+    color: var(--color-foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 3px;
+  }
+}
+
+/* Utilities --------------------------------------------------------------- */
+
+/* Engineering-grid backdrop */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, currentColor 1px, transparent 1px),
+    linear-gradient(to bottom, currentColor 1px, transparent 1px);
+  background-size: 48px 48px;
+  color: rgb(120 140 180 / 0.12);
+}
+
+.dark .bg-grid {
+  color: rgb(255 255 255 / 0.05);
+}
+
+/* Fade any backdrop toward the edges */
+@utility mask-radial-fade {
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+/* Four-color Google gradient text */
+@utility text-gradient-google {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-google-blue) 0%,
+    var(--color-google-red) 35%,
+    var(--color-google-yellow) 65%,
+    var(--color-google-green) 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* Glassy surface for floating chrome */
+@utility surface-glass {
+  background-color: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* Motion preferences ------------------------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
