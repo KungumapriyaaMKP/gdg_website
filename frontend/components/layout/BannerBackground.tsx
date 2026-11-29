@@ -17,8 +17,8 @@ export function BannerBackground() {
           src="/images/banner_img.png"
           alt=""
           fill
-          priority
-          quality={60}
+          loading="lazy"
+          quality={50}
           sizes="100vw"
           className="object-cover object-center opacity-30 dark:opacity-20 transition-opacity duration-500 scale-105"
         />

@@ -108,15 +108,15 @@ export function UpcomingEventsList({ events }: UpcomingEventsListProps) {
             </div>
 
             {/* Date filter toggle */}
-            <div className="flex items-center gap-1.5 self-start sm:self-auto">
-              <SlidersHorizontal className="size-4 text-foreground-subtle mr-1 hidden sm:inline" />
+            <div className="flex flex-wrap items-center gap-1.5">
+              <SlidersHorizontal className="mr-1 hidden size-4 text-foreground-subtle sm:inline" />
               {(["all", "this-month", "next-month"] as const).map((filter) => (
                 <button
                   key={filter}
                   type="button"
                   onClick={() => setDateFilter(filter)}
                   className={cn(
-                    "rounded-full px-3 py-1.5 font-mono text-xs transition-colors",
+                    "rounded-full px-3 py-2 font-mono text-xs transition-colors sm:py-1.5",
                     dateFilter === filter
                       ? "bg-foreground text-background font-medium"
                       : "text-foreground-muted hover:bg-surface-hover hover:text-foreground"

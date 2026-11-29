@@ -8,7 +8,7 @@
 
 export interface SupabasePublicConfig {
   url: string;
-  /** Publishable (or legacy anon) key — safe for the browser, protected by RLS. */
+  /** Publishable (or legacy anon) key: safe for the browser, protected by RLS. */
   publishableKey: string;
 }
 

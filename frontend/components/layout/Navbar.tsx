@@ -2,7 +2,6 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowRight,
   Calendar,
   ChevronDown,
   LayoutDashboard,
@@ -20,7 +19,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { Logo } from "@/components/layout/Logo";
-import { Button } from "@/components/shared/Button";
 import { Container } from "@/components/shared/Container";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { useScrolled } from "@/hooks/use-scrolled";
@@ -143,7 +141,7 @@ export function Navbar({ initialAuth }: NavbarProps) {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
     };
-    const desktop = window.matchMedia(`(min-width: ${breakpoints.md}px)`);
+    const desktop = window.matchMedia(`(min-width: ${breakpoints.lg}px)`);
     const onBreakpoint = (event: MediaQueryListEvent) => {
       if (event.matches) setOpen(false);
     };
@@ -188,10 +186,15 @@ export function Navbar({ initialAuth }: NavbarProps) {
         scrolled || open ? "surface-glass border-border shadow-soft" : "border-transparent bg-transparent",
       )}
     >
-      <Container as="nav" aria-label="Main" className="flex h-nav items-center justify-between gap-6">
-        <Logo />
+      <Container
+        as="nav"
+        size="full"
+        aria-label="Main"
+        className="flex h-nav items-center justify-between gap-3 px-4 sm:gap-6 sm:px-6"
+      >
+        <Logo className="shrink-0" />
 
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul className="hidden items-center gap-1 lg:flex">
           {mainNav.map((item) => {
             const active = isActive(pathname, item.href);
             return (
@@ -224,7 +227,7 @@ export function Navbar({ initialAuth }: NavbarProps) {
 
           {/* Authenticated Profile Menu OR Guest Sign In + Join */}
           {authUser ? (
-            <div ref={dropdownRef} className="relative hidden md:block">
+            <div ref={dropdownRef} className="relative hidden lg:block">
               <button
                 type="button"
                 onClick={() => setMenuOpen((prev) => !prev)}
@@ -344,7 +347,7 @@ export function Navbar({ initialAuth }: NavbarProps) {
             <>
               <Link
                 href="/login"
-                className="hidden items-center gap-1.5 rounded-full border border-border bg-surface-elevated/80 px-3.5 py-1.5 font-mono text-xs font-medium text-foreground transition-all hover:border-google-blue/40 hover:bg-surface-hover md:inline-flex"
+                className="hidden items-center gap-1.5 rounded-full border border-border bg-surface-elevated/80 px-3.5 py-1.5 font-mono text-xs font-medium text-foreground transition-all hover:border-google-blue/40 hover:bg-surface-hover lg:inline-flex"
               >
                 <LogIn className="size-3.5 text-google-blue" />
                 <span>Sign In</span>
@@ -358,7 +361,7 @@ export function Navbar({ initialAuth }: NavbarProps) {
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
-            className="inline-flex size-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-surface-hover md:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-surface-hover lg:hidden"
           >
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
@@ -374,7 +377,7 @@ export function Navbar({ initialAuth }: NavbarProps) {
             animate={{ opacity: 1, height: "calc(100dvh - var(--spacing-nav))" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: duration.slow, ease: easing.emphasized }}
-            className="overflow-y-auto border-t border-border bg-surface md:hidden"
+            className="overflow-y-auto overscroll-contain border-t border-border bg-surface lg:hidden"
           >
             <Container className="flex flex-col gap-6 py-6">
               <ul className="flex flex-col">

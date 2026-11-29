@@ -145,13 +145,13 @@ export default async function AdminEventDetailPage({ params }: AdminEventDetailP
                       {reg.student?.full_name ?? "Student"}
                     </td>
                     <td className="px-6 py-4 font-mono text-foreground-muted">
-                      {reg.student?.email ?? "—"}
+                      {reg.student?.email ?? "-"}
                     </td>
                     <td className="px-6 py-4 text-foreground-muted">
-                      {reg.student?.department ?? "—"}
+                      {reg.student?.department ?? "-"}
                     </td>
                     <td className="px-6 py-4 font-mono text-foreground-muted">
-                      {reg.student?.academic_year ? `Year ${reg.student.academic_year}` : "—"}
+                      {reg.student?.academic_year ? `Year ${reg.student.academic_year}` : "-"}
                     </td>
                     <td className="px-6 py-4">
                       <span className="rounded-full border border-google-green/30 bg-google-green/10 px-2.5 py-0.5 font-mono text-[0.65rem] uppercase text-google-green">

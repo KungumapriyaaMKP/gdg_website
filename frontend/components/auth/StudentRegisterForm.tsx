@@ -125,7 +125,7 @@ export function StudentRegisterForm({ nextPath }: StudentRegisterFormProps) {
           initial={{ opacity: 0, y: 20, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.45, ease: "easeOut" }}
-          className="relative mx-auto max-w-lg overflow-hidden rounded-3xl border border-border bg-surface/95 p-8 shadow-elevated backdrop-blur-md"
+          className="relative mx-auto max-w-lg overflow-hidden rounded-2xl border border-border bg-surface/95 p-5 shadow-elevated backdrop-blur-md sm:rounded-3xl sm:p-8"
         >
           <div aria-hidden className="absolute inset-x-0 top-0 flex h-1">
             <span className="flex-1 bg-google-blue" />

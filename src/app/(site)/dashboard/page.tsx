@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Calendar, CheckCircle2, Clock, Sparkles, User, Video } from "lucide-react";
+import { Calendar, CheckCircle2, Clock, User, Video } from "lucide-react";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import { Button } from "@/components/shared/Button";
 import { Container } from "@/components/shared/Container";
@@ -105,7 +105,7 @@ export default async function StudentDashboardPage() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border pb-8">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-google-blue/30 bg-google-blue/10 px-3 py-1 font-mono text-xs font-medium text-google-blue mb-3">
-              <Sparkles className="size-3.5" />
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-google-blue" />
               <span>Student Learning Portal</span>
             </div>
             <SectionHeading
@@ -170,8 +170,8 @@ export default async function StudentDashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border bg-surface p-6 shadow-soft md:col-span-2 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
+          <div className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-4 shadow-soft sm:p-6 md:col-span-2">
+            <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h3 className="font-display font-semibold text-foreground text-base mb-1">
                   Upcoming Live Sessions ({upcomingSessions.length})
@@ -182,7 +182,7 @@ export default async function StudentDashboardPage() {
               </div>
               <Link
                 href="/dashboard/my-sessions"
-                className="font-mono text-xs text-google-blue hover:underline"
+                className="shrink-0 font-mono text-xs text-google-blue hover:underline"
               >
                 View all &rarr;
               </Link>
@@ -200,16 +200,16 @@ export default async function StudentDashboardPage() {
                   return (
                     <div
                       key={reg.id}
-                      className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-xl border border-border bg-surface-elevated p-4"
+                      className="flex flex-col items-start justify-between gap-3 rounded-xl border border-border bg-surface-elevated p-3.5 sm:flex-row sm:items-center sm:p-4"
                     >
-                      <div>
+                      <div className="min-w-0">
                         <Link
                           href={`/sessions/${s.slug}`}
                           className="font-semibold text-sm text-foreground hover:text-google-blue transition-colors"
                         >
                           {s.title}
                         </Link>
-                        <div className="mt-1 flex items-center gap-3 text-xs text-foreground-muted">
+                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-foreground-muted">
                           <span className="inline-flex items-center gap-1">
                             <Calendar className="size-3.5 text-google-blue" />
                             {s.session_date}

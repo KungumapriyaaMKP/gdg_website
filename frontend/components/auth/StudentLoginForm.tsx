@@ -9,8 +9,7 @@ import { Button } from "@/components/shared/Button";
 import { Container } from "@/components/shared/Container";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import {
-  ADMIN_PRIMARY_EMAIL,
-  isAllowedLoginEmail,
+  isValidEmailFormat,
   isValidSeceStudentEmail,
   normalizeEmail,
   sanitizeRedirectPath,
@@ -40,10 +39,8 @@ export function StudentLoginForm({ nextPath, initialError }: StudentLoginFormPro
 
     const normalizedEmail = normalizeEmail(email);
 
-    if (!isAllowedLoginEmail(normalizedEmail)) {
-      setError(
-        "Access restricted: Please sign in with your official @sece.ac.in college email address."
-      );
+    if (!isValidEmailFormat(normalizedEmail)) {
+      setError("Please enter a valid email address.");
       return;
     }
 
@@ -100,32 +97,18 @@ export function StudentLoginForm({ nextPath, initialError }: StudentLoginFormPro
         const role = profile.role;
         const isAdminRole = role === "super_admin" || role === "admin" || role === "editor";
 
-        if (normalizedEmail === ADMIN_PRIMARY_EMAIL) {
-          if (isAdminRole) {
-            const adminTarget = safeNext.startsWith("/admin") ? safeNext : "/admin/dashboard";
-            router.push(adminTarget);
-            router.refresh();
-            return;
-          } else {
-            setError("Access restricted: This account does not possess authorized administrator privileges.");
-            await supabase.auth.signOut();
-            setLoading(false);
-            return;
-          }
+        if (isAdminRole) {
+          const adminTarget = safeNext.startsWith("/admin") ? safeNext : "/admin/dashboard";
+          router.push(adminTarget);
+          router.refresh();
+          return;
         }
 
-        if (isValidSeceStudentEmail(normalizedEmail)) {
-          if (role === "student") {
-            const studentTarget = safeNext.startsWith("/admin") ? "/dashboard" : safeNext;
-            router.push(studentTarget);
-            router.refresh();
-            return;
-          } else if (isAdminRole) {
-            const staffTarget = nextPath ? safeNext : "/admin/dashboard";
-            router.push(staffTarget);
-            router.refresh();
-            return;
-          }
+        if (role === "student" && isValidSeceStudentEmail(normalizedEmail)) {
+          const studentTarget = safeNext.startsWith("/admin") ? "/dashboard" : safeNext;
+          router.push(studentTarget);
+          router.refresh();
+          return;
         }
 
         setError(
@@ -159,14 +142,14 @@ export function StudentLoginForm({ nextPath, initialError }: StudentLoginFormPro
           </div>
 
           {/* Left: GDG Logo & Brand Panel */}
-          <div className="relative flex flex-col items-center justify-center border-b border-border bg-surface-elevated/70 p-8 text-center md:border-b-0 md:border-r md:p-10">
+          <div className="relative flex flex-col items-center justify-center border-b border-border bg-surface-elevated/70 p-6 text-center sm:p-8 md:border-b-0 md:border-r md:p-10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/logo-lockup-gdg-horizontal_720.png"
               alt="Google Developer Groups on Campus"
-              className="w-full max-w-[280px] object-contain"
+              className="w-full max-w-[200px] object-contain sm:max-w-[280px]"
             />
-            <p className="mt-6 font-display text-lg font-bold text-foreground">
+            <p className="mt-4 font-display text-base font-bold text-foreground sm:mt-6 sm:text-lg">
               Sri Eshwar College of Engineering
             </p>
             <p className="mt-2 max-w-xs text-xs leading-relaxed text-foreground-muted">
@@ -175,7 +158,7 @@ export function StudentLoginForm({ nextPath, initialError }: StudentLoginFormPro
           </div>
 
           {/* Right: Login Form */}
-          <div className="p-8 sm:p-10">
+          <div className="p-5 sm:p-8 md:p-10">
           <SectionHeading
             as="h1"
             size="md"

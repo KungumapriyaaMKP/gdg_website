@@ -1,11 +1,20 @@
 export const SECE_EMAIL_DOMAIN = "@sece.ac.in";
-export const ADMIN_PRIMARY_EMAIL = "gdg@gmail.com";
 
 /**
  * Normalizes an email address by trimming surrounding whitespace and converting to lowercase.
  */
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
+}
+
+/**
+ * Validates basic email syntax (used before attempting Supabase Auth sign-in;
+ * role- and domain-based authorization is enforced strictly from the verified profile).
+ */
+export function isValidEmailFormat(email: string): boolean {
+  const normalized = normalizeEmail(email);
+  if (!normalized || normalized.length > 254) return false;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized);
 }
 
 /**
@@ -20,12 +29,12 @@ export function isValidSeceStudentEmail(email: string): boolean {
 }
 
 /**
- * Checks whether an email is permitted to sign in via the unified login portal
- * (either an `@sece.ac.in` college account or the authorized `gdg@gmail.com` admin account).
+ * Checks whether an email can attempt sign-in via the unified login portal.
+ * Students are restricted to `@sece.ac.in`; authorized administrators/staff
+ * verified in Supabase (`super_admin`, `admin`, `editor`) may use their provisioned email.
  */
 export function isAllowedLoginEmail(email: string): boolean {
-  const normalized = normalizeEmail(email);
-  return isValidSeceStudentEmail(normalized) || normalized === ADMIN_PRIMARY_EMAIL;
+  return isValidEmailFormat(email);
 }
 
 /**

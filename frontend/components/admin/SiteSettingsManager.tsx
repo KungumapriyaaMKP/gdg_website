@@ -8,7 +8,6 @@ import {
   Loader2,
   Save,
   Share2,
-  Sparkles,
 } from "lucide-react";
 import { updateSiteSettingAction } from "@/lib/actions/admin-settings-actions";
 import type { Database, Json } from "@/types/database";
@@ -264,7 +263,7 @@ export function SiteSettingsManager({ initialSettings }: SiteSettingsManagerProp
       <div className="rounded-2xl border border-border bg-surface p-6 shadow-soft space-y-5">
         <div className="flex items-center justify-between pb-3 border-b border-border">
           <div className="flex items-center gap-2">
-            <Sparkles className="size-4 text-google-yellow" />
+            <span aria-hidden="true" className="size-2 rounded-full bg-google-yellow" />
             <h3 className="font-display text-sm font-bold text-foreground">
               Homepage Hero Section
             </h3>

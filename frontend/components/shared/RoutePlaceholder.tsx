@@ -14,7 +14,7 @@ export interface RoutePlaceholderProps {
 
 /**
  * Temporary scaffold for routes whose content is built in later phases.
- * Intentionally contains no invented content — only the page's purpose.
+ * Intentionally contains no invented content, only the page's purpose.
  */
 export function RoutePlaceholder({ eyebrow, title, description, accent = "blue", children }: RoutePlaceholderProps) {
   return (

@@ -74,7 +74,7 @@ export default async function EventDetailPage({ params, searchParams }: EventPag
     <article className="py-8 md:py-12">
       <Container className="flex flex-col gap-8 md:gap-12">
         {/* Breadcrumb / Back button */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/events"
             className="inline-flex items-center gap-2 text-sm font-medium text-foreground-muted hover:text-foreground transition-colors group"
@@ -82,14 +82,14 @@ export default async function EventDetailPage({ params, searchParams }: EventPag
             <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
             <span>Back to all events</span>
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <CategoryBadge category={event.category} />
             <StatusBadge status={event.registrationStatus} />
           </div>
         </div>
 
         {/* Hero Banner Image */}
-        <div className="relative aspect-[21/9] min-h-[260px] sm:min-h-[380px] w-full overflow-hidden rounded-2xl border border-border shadow-elevated bg-surface-elevated">
+        <div className="relative aspect-[16/10] min-h-[200px] w-full overflow-hidden rounded-2xl border border-border bg-surface-elevated shadow-elevated sm:aspect-[21/9] sm:min-h-[360px]">
           <Image
             src={event.coverImage}
             alt={event.title}

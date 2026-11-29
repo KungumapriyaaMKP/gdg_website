@@ -4,7 +4,6 @@ import {
   Calendar,
   GraduationCap,
   Plus,
-  Sparkles,
   UserCheck,
   Video,
 } from "lucide-react";
@@ -60,7 +59,7 @@ export default async function AdminDashboardOverviewPage() {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl border border-border bg-surface p-6 shadow-soft">
         <div>
           <div className="inline-flex items-center gap-1.5 rounded-full border border-google-blue/30 bg-google-blue/10 px-3 py-1 font-mono text-xs font-semibold text-google-blue mb-2">
-            <Sparkles className="size-3.5" />
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-google-blue" />
             <span>GDG on Campus SECE Console</span>
           </div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">

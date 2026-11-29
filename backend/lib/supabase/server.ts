@@ -25,7 +25,7 @@ export function createPublicClient() {
 /**
  * Supabase client for Server Components, Server Actions and Route Handlers
  * that require user authentication cookies.
- * Create a new client per request — never share one across requests.
+ * Create a new client per request; never share one across requests.
  */
 export async function createClient() {
   const { url, publishableKey } = requireSupabasePublicConfig();

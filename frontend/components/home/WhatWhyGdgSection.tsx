@@ -1,10 +1,7 @@
 import {
   Code2,
-  Compass,
   Globe2,
-  Layers,
   Rocket,
-  Sparkles,
   Users,
 } from "lucide-react";
 
@@ -44,7 +41,7 @@ const WHY_REASONS = [
     iconBg: "bg-google-blue/10 text-google-blue border-google-blue/25",
     barColor: "bg-google-blue",
     image:
-      "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=720&q=75",
     imageAlt: "Developer coding on a laptop during a hands-on workshop",
   },
   {
@@ -57,11 +54,11 @@ const WHY_REASONS = [
     iconBg: "bg-google-red/10 text-google-red border-google-red/25",
     barColor: "bg-google-red",
     image:
-      "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=720&q=75",
     imageAlt: "Students collaborating at a hackathon",
   },
   {
-    icon: Sparkles,
+    icon: Users,
     eyebrow: "03 / EXPERT MENTORSHIP",
     title: "Live Tech Talks & Domain Leads",
     description:
@@ -70,7 +67,7 @@ const WHY_REASONS = [
     iconBg: "bg-google-yellow/10 text-google-yellow-dark dark:text-google-yellow border-google-yellow/25",
     barColor: "bg-google-yellow",
     image:
-      "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=720&q=75",
     imageAlt: "Developer team mentoring and collaborating together",
   },
   {
@@ -83,7 +80,7 @@ const WHY_REASONS = [
     iconBg: "bg-google-green/10 text-google-green border-google-green/25",
     barColor: "bg-google-green",
     image:
-      "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=720&q=75",
     imageAlt: "Clean code on screen representing open source and portfolio projects",
   },
 ] as const;
@@ -107,23 +104,8 @@ export function WhatWhyGdgSection() {
               accent="blue"
             />
             <p className="max-w-2xl text-sm leading-relaxed text-foreground-muted sm:text-base">
-              We provide an inclusive peer-to-peer learning environment where students from every discipline explore modern software development, cloud computing, artificial intelligence, and open-source collaboration—turning classroom concepts into deployed products.
+              We provide an inclusive peer-to-peer learning environment where students from every discipline explore modern software development, cloud computing, artificial intelligence, and open-source collaboration, turning classroom concepts into deployed products.
             </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 font-mono text-xs text-foreground-muted shadow-soft">
-                <Users className="size-3.5 text-google-blue" />
-                Peer-to-Peer Community
-              </span>
-              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 font-mono text-xs text-foreground-muted shadow-soft">
-                <Layers className="size-3.5 text-google-red" />
-                Multi-Domain Tracks
-              </span>
-              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 font-mono text-xs text-foreground-muted shadow-soft">
-                <Compass className="size-3.5 text-google-green" />
-                Open to All Years
-              </span>
-            </div>
           </div>
 
           {/* 3 Core Pillars Card Stack */}
@@ -131,7 +113,7 @@ export function WhatWhyGdgSection() {
             {WHAT_PILLARS.map((pillar) => (
               <div
                 key={pillar.label}
-                className={`rounded-2xl border border-border bg-surface p-5 shadow-soft transition-all duration-300 ${pillar.borderHover} hover:-translate-y-0.5`}
+                className={`rounded-none border border-border bg-surface p-5 shadow-soft transition-all duration-300 ${pillar.borderHover} hover:-translate-y-0.5`}
               >
                 <div className="flex items-center gap-2.5">
                   <span className={`size-2.5 rounded-full ${pillar.dotClass}`} />
@@ -160,7 +142,7 @@ export function WhatWhyGdgSection() {
           <StackingCards
             totalCards={WHY_REASONS.length}
             scaleMultiplier={0.04}
-            className="relative mx-auto flex w-full max-w-6xl flex-col pb-28"
+            className="relative mx-auto flex w-full max-w-6xl flex-col gap-6 pb-8 md:gap-0 md:pb-28"
           >
             {WHY_REASONS.map((item, index) => {
               const Icon = item.icon;
@@ -169,40 +151,41 @@ export function WhatWhyGdgSection() {
                   key={item.title}
                   index={index}
                   topPosition={`${92 + index * 20}px`}
-                  className="h-[460px] sm:h-[520px]"
+                  className="md:h-[460px] lg:h-[520px]"
                 >
                   <div
-                    className={`group relative flex min-h-[360px] flex-col gap-8 overflow-hidden rounded-3xl border border-border bg-surface p-8 shadow-soft transition-all duration-300 sm:min-h-[420px] sm:flex-row sm:items-center sm:justify-between sm:gap-12 sm:p-12 ${item.accentBorder}`}
+                    className={`group relative flex flex-col gap-6 overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-soft transition-all duration-300 sm:gap-8 sm:rounded-3xl sm:p-8 md:min-h-[390px] md:flex-row md:items-center md:justify-between md:gap-10 lg:min-h-[420px] lg:gap-12 lg:p-12 ${item.accentBorder}`}
                   >
                     {/* Top Google color accent bar */}
                     <div className={`absolute inset-x-0 top-0 h-1.5 ${item.barColor} opacity-90`} />
 
-                    <div className="flex-1">
+                    <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-3">
                         <div
-                          className={`flex size-11 items-center justify-center rounded-xl border ${item.iconBg}`}
+                          className={`flex size-10 shrink-0 items-center justify-center rounded-xl border sm:size-11 ${item.iconBg}`}
                         >
                           <Icon className="size-5" />
                         </div>
-                        <span className="font-mono text-xs font-medium tracking-wider text-foreground-subtle">
+                        <span className="font-mono text-[0.7rem] font-medium tracking-wider text-foreground-subtle sm:text-xs">
                           {item.eyebrow}
                         </span>
                       </div>
 
-                      <h3 className="mt-6 font-display text-2xl font-bold text-foreground sm:text-4xl">
+                      <h3 className="mt-4 font-display text-xl font-bold text-foreground sm:mt-6 sm:text-3xl lg:text-4xl">
                         {item.title}
                       </h3>
-                      <p className="mt-4 text-base leading-relaxed text-foreground-muted sm:text-lg">
+                      <p className="mt-3 text-sm leading-relaxed text-foreground-muted sm:mt-4 sm:text-base lg:text-lg">
                         {item.description}
                       </p>
                     </div>
 
-                    <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-2xl border border-border/60 bg-surface-elevated sm:w-[48%]">
+                    <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-xl border border-border/60 bg-surface-elevated sm:rounded-2xl md:w-[46%] lg:w-[48%]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={item.image}
                         alt={item.imageAlt}
                         loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     </div>

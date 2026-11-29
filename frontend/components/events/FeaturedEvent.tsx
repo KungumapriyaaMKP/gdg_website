@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Calendar, Clock, MapPin, Sparkles } from "lucide-react";
+import { ArrowRight, Calendar, Clock, MapPin } from "lucide-react";
 import { CategoryBadge, StatusBadge, formatEventDate } from "@/components/events/EventBadges";
 import { Button } from "@/components/shared/Button";
 import { Container } from "@/components/shared/Container";
@@ -15,7 +15,7 @@ export function FeaturedEvent({ event }: FeaturedEventProps) {
     <section className="py-8">
       <Container>
         <div className="flex items-center gap-2 mb-6">
-          <Sparkles className="size-4 text-google-yellow animate-pulse-dot" />
+          <span aria-hidden="true" className="size-2 rounded-full bg-google-yellow" />
           <h2 className="font-mono text-eyebrow uppercase tracking-widest text-foreground-muted">
             Featured Highlight
           </h2>

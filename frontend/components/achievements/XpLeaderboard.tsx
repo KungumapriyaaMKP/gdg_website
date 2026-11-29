@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { Crown, Flame, Medal, PartyPopper, Sparkles, Trophy, Zap } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Crown, Medal, Trophy } from "lucide-react";
 
 const CONFETTI_COLORS = ["#4285F4", "#EA4335", "#FBBC04", "#34A853"];
 const CONFETTI_PIECES = Array.from({ length: 24 }, (_, i) => ({
@@ -74,6 +74,7 @@ function getInitials(name: string): string {
 
 export function XpLeaderboard({ entries }: { entries: LeaderboardEntry[] }) {
   const [burstKey, setBurstKey] = useState(0);
+  const prefersReducedMotion = useReducedMotion();
   const topThree = entries.slice(0, 3);
   const maxXp = Math.max(entries[0]?.xp ?? 100, 100);
 
@@ -94,35 +95,74 @@ export function XpLeaderboard({ entries }: { entries: LeaderboardEntry[] }) {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface/90 p-4 sm:px-6 shadow-soft backdrop-blur-sm"
+        className="relative overflow-hidden rounded-xs border border-border bg-surface shadow-soft"
       >
-        <div className="flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-google-yellow/15 text-google-yellow-dark dark:text-google-yellow">
-            <Zap className="size-5" />
-          </div>
-          <div>
-            <p className="font-display text-sm font-bold text-foreground">
-              How XP Works
-            </p>
-            <p className="text-xs text-foreground-muted">
-              Earn XP automatically when you register and attend GDG SECE events &amp; sessions.
-            </p>
-          </div>
+        {/* 4-color Google brand hairline */}
+        <div aria-hidden="true" className="grid h-[2px] w-full grid-cols-4">
+          <span className="bg-google-green" />
+          <span className="bg-google-blue" />
+          <span className="bg-google-yellow" />
+          <span className="bg-google-red" />
         </div>
 
-        <div className="flex flex-wrap gap-2 font-mono text-[0.7rem]">
-          <span className="rounded-full border border-google-green/30 bg-google-green/10 px-3 py-1 text-google-green">
-            +{XP_RULES.eventAttended} XP Event Attended
-          </span>
-          <span className="rounded-full border border-google-blue/30 bg-google-blue/10 px-3 py-1 text-google-blue">
-            +{XP_RULES.sessionAttended} XP Session Attended
-          </span>
-          <span className="rounded-full border border-google-yellow/35 bg-google-yellow/10 px-3 py-1 text-google-yellow-dark dark:text-google-yellow">
-            +{XP_RULES.eventRegistered} XP Event Reg
-          </span>
-          <span className="rounded-full border border-border bg-surface-elevated px-3 py-1 text-foreground-muted">
-            +{XP_RULES.sessionRegistered} XP Session Reg
-          </span>
+        {/* Header Row */}
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border bg-surface-elevated/50 px-5 py-3.5 sm:px-6">
+          <p className="font-display text-xs font-bold uppercase tracking-[0.14em] text-foreground">
+            How XP Works
+          </p>
+          <p className="text-xs text-foreground-muted">
+            Earn XP automatically when you register and attend GDG SECE events &amp; sessions.
+          </p>
+        </div>
+
+        {/* 4-Column XP Breakdown */}
+        <div className="grid grid-cols-2 divide-y divide-border sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+          {[
+            {
+              xp: XP_RULES.eventAttended,
+              label: "Event Attended",
+              accent: "text-google-green",
+              dot: "bg-google-green",
+            },
+            {
+              xp: XP_RULES.sessionAttended,
+              label: "Session Attended",
+              accent: "text-google-blue",
+              dot: "bg-google-blue",
+            },
+            {
+              xp: XP_RULES.eventRegistered,
+              label: "Event Registration",
+              accent: "text-google-yellow-dark dark:text-google-yellow",
+              dot: "bg-google-yellow",
+            },
+            {
+              xp: XP_RULES.sessionRegistered,
+              label: "Session Registration",
+              accent: "text-google-red",
+              dot: "bg-google-red",
+            },
+          ].map((rule, idx) => (
+            <div
+              key={rule.label}
+              className={`flex flex-col gap-1 px-5 py-4 transition-colors hover:bg-surface-elevated/40 sm:px-6 ${
+                idx % 2 === 1 ? "border-l border-border sm:border-l-0" : ""
+              }`}
+            >
+              <div className="flex items-baseline gap-1.5">
+                <span className={`font-display text-2xl font-bold tabular-nums tracking-tight ${rule.accent}`}>
+                  +{rule.xp}
+                </span>
+                <span className="font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-foreground-subtle">
+                  XP
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${rule.dot}`} />
+                <span className="text-xs font-medium text-foreground-muted">{rule.label}</span>
+              </div>
+            </div>
+          ))}
         </div>
       </motion.div>
 
@@ -131,22 +171,21 @@ export function XpLeaderboard({ entries }: { entries: LeaderboardEntry[] }) {
           No student XP recorded yet. Register and attend an event or live session to climb the leaderboard!
         </div>
       ) : (
-        <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-b from-surface via-surface to-surface-elevated/70 p-6 sm:p-10 shadow-elevated">
+        <div className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-b from-surface via-surface to-surface-elevated/70 p-4 shadow-elevated sm:rounded-3xl sm:p-8 lg:p-10">
           <ConfettiBurst burstKey={burstKey} />
           <div className="relative z-20 flex justify-end">
             <button
               type="button"
               onClick={() => setBurstKey((k) => k + 1)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface/90 px-3 py-1 font-mono text-[0.7rem] font-semibold text-foreground-muted shadow-soft transition-colors hover:border-google-yellow/50 hover:text-foreground"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface/90 px-3 py-1.5 font-mono text-[0.7rem] font-semibold text-foreground-muted shadow-soft transition-colors hover:border-google-yellow/50 hover:text-foreground sm:py-1"
             >
-              <PartyPopper className="size-3.5 text-google-yellow" />
               <span>Pop Confetti</span>
             </button>
           </div>
           {/* Subtle Google ambient glow */}
           <div
             aria-hidden
-            className="pointer-events-none absolute -top-24 left-1/2 h-64 w-96 -translate-x-1/2 rounded-full bg-google-blue/15 blur-3xl"
+            className="pointer-events-none absolute -top-24 left-1/2 h-64 w-72 -translate-x-1/2 rounded-full bg-google-blue/15 blur-3xl sm:w-96"
           />
 
           {/* 3D Stepped Podium */}
@@ -190,16 +229,26 @@ export function XpLeaderboard({ entries }: { entries: LeaderboardEntry[] }) {
                     damping: 18,
                     delay: isFirst ? 0.1 : isSecond ? 0.2 : 0.3,
                   }}
-                  className={`flex flex-col items-center ${isFirst ? "md:order-2" : isSecond ? "md:order-1" : "md:order-3"}`}
+                  className={`flex flex-col items-center ${
+                    isFirst
+                      ? "order-1 md:order-2"
+                      : isSecond
+                        ? "order-2 md:order-1"
+                        : "order-3 md:order-3"
+                  }`}
                 >
                   {/* Floating Avatar & Trophy */}
                   <motion.div
-                    animate={{ y: [0, -6, 0] }}
-                    transition={{
-                      repeat: Infinity,
-                      duration: isFirst ? 3.2 : 3.8,
-                      ease: "easeInOut",
-                    }}
+                    animate={prefersReducedMotion ? undefined : { y: [0, -6, 0] }}
+                    transition={
+                      prefersReducedMotion
+                        ? undefined
+                        : {
+                            repeat: Infinity,
+                            duration: isFirst ? 3.2 : 3.8,
+                            ease: "easeInOut",
+                          }
+                    }
                     className="relative mb-3 flex flex-col items-center"
                   >
                     <div
@@ -235,7 +284,6 @@ export function XpLeaderboard({ entries }: { entries: LeaderboardEntry[] }) {
                     className={`relative flex w-full flex-col items-center justify-between overflow-hidden rounded-t-2xl border border-b-0 bg-gradient-to-b p-4 ${pedestalHeight} ${pedestalGradient}`}
                   >
                     <div className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-surface/90 px-3 py-1 backdrop-blur-sm">
-                      <Flame className="size-3.5 text-google-red" />
                       <span className="font-mono text-xs font-bold text-foreground">
                         {entry.xp} XP
                       </span>
@@ -255,13 +303,10 @@ export function XpLeaderboard({ entries }: { entries: LeaderboardEntry[] }) {
 
           {/* Ranked List */}
           <div className="relative z-20 overflow-hidden rounded-2xl border border-border bg-surface/95 shadow-soft backdrop-blur-md">
-            <div className="flex items-center justify-between border-b border-border bg-surface-elevated/80 px-6 py-3.5">
-              <div className="flex items-center gap-2">
-                <Sparkles className="size-4 text-google-blue" />
-                <span className="font-display text-xs font-bold uppercase tracking-wider text-foreground">
-                  Rank &amp; User
-                </span>
-              </div>
+            <div className="flex items-center justify-between border-b border-border bg-surface-elevated/80 px-4 py-3.5 sm:px-6">
+              <span className="font-display text-xs font-bold uppercase tracking-wider text-foreground">
+                Rank &amp; User
+              </span>
               <span className="font-mono text-xs font-semibold uppercase tracking-wider text-foreground-muted">
                 Points (XP)
               </span>
@@ -286,32 +331,32 @@ export function XpLeaderboard({ entries }: { entries: LeaderboardEntry[] }) {
                     initial={{ opacity: 0, x: -12 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.3, delay: Math.min(idx * 0.04, 0.4) }}
-                    className={`flex flex-col gap-3 px-6 py-4 transition-colors hover:bg-surface-elevated/60 sm:flex-row sm:items-center sm:justify-between ${rowAccent}`}
+                    className={`flex flex-col gap-3 px-4 py-4 transition-colors hover:bg-surface-elevated/60 sm:flex-row sm:items-center sm:justify-between sm:px-6 ${rowAccent}`}
                   >
-                    <div className="flex items-center gap-4">
-                      <span className="w-7 font-mono text-sm font-bold text-foreground-subtle">
+                    <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                      <span className="w-7 shrink-0 font-mono text-sm font-bold text-foreground-subtle">
                         #{rank}
                       </span>
-                      <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-surface-elevated font-display text-xs font-bold text-foreground">
+                      <div className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface-elevated font-display text-xs font-bold text-foreground sm:size-10">
                         {getInitials(entry.fullName)}
                       </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <p className="font-semibold text-sm text-foreground">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="truncate text-sm font-semibold text-foreground">
                             {entry.fullName}
                           </p>
-                          <span className="rounded-full border border-border bg-surface-elevated px-2 py-0.5 font-mono text-[0.6rem] font-semibold text-foreground-muted">
+                          <span className="shrink-0 rounded-full border border-border bg-surface-elevated px-2 py-0.5 font-mono text-[0.6rem] font-semibold text-foreground-muted">
                             Lv.{entry.level}
                           </span>
                         </div>
-                        <p className="font-mono text-[0.7rem] text-foreground-muted">
+                        <p className="truncate font-mono text-[0.7rem] text-foreground-muted">
                           {entry.badgeTitle} · {entry.department}
                           {entry.academicYear ? ` · Year ${entry.academicYear}` : ""}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-4 sm:w-72">
+                    <div className="flex w-full items-center gap-3 sm:w-64 sm:shrink-0 sm:gap-4 md:w-72">
                       <div className="flex-1">
                         <div className="h-2 w-full overflow-hidden rounded-full bg-surface-elevated">
                           <motion.div

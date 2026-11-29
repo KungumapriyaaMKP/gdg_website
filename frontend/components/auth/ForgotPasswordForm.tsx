@@ -40,7 +40,7 @@ export function ForgotPasswordForm() {
   return (
     <div className="py-12 md:py-20">
       <Container size="narrow">
-        <div className="mx-auto max-w-md rounded-2xl border border-border bg-surface/90 p-8 shadow-elevated backdrop-blur-md">
+        <div className="mx-auto max-w-md rounded-2xl border border-border bg-surface/90 p-5 shadow-elevated backdrop-blur-md sm:p-8">
           <Link
             href="/login"
             className="inline-flex items-center gap-1.5 text-xs font-mono text-foreground-muted hover:text-foreground mb-6 transition-colors"

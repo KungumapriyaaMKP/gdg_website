@@ -147,13 +147,13 @@ export default async function AdminSessionDetailPage({ params }: AdminSessionDet
                         {student?.full_name ?? "Student"}
                       </td>
                       <td className="px-6 py-4 font-mono text-foreground-muted">
-                        {student?.email ?? "—"}
+                        {student?.email ?? "-"}
                       </td>
                       <td className="px-6 py-4 text-foreground-muted">
-                        {student?.department ?? "—"}
+                        {student?.department ?? "-"}
                       </td>
                       <td className="px-6 py-4 font-mono text-foreground-muted">
-                        {student?.academic_year ? `Year ${student.academic_year}` : "—"}
+                        {student?.academic_year ? `Year ${student.academic_year}` : "-"}
                       </td>
                       <td className="px-6 py-4">
                         <span className="rounded-full border border-google-green/30 bg-google-green/10 px-2.5 py-0.5 font-mono text-[0.65rem] uppercase text-google-green">

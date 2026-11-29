@@ -55,7 +55,7 @@ export default async function SessionDetailPage({
     <article className="py-8 md:py-14">
       <Container className="flex flex-col gap-8 md:gap-10">
         {/* Navigation Breadcrumb */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/sessions"
             className="inline-flex items-center gap-2 text-xs font-semibold text-foreground-muted hover:text-foreground transition-colors group"
@@ -74,7 +74,7 @@ export default async function SessionDetailPage({
         </div>
 
         {/* Hero Visual */}
-        <div className="relative aspect-[21/9] min-h-[260px] sm:min-h-[360px] w-full overflow-hidden rounded-2xl border border-border shadow-elevated bg-surface-elevated">
+        <div className="relative aspect-[16/10] min-h-[200px] w-full overflow-hidden rounded-2xl border border-border bg-surface-elevated shadow-elevated sm:aspect-[21/9] sm:min-h-[340px]">
           <Image
             src={session.bannerImage}
             alt={session.title}

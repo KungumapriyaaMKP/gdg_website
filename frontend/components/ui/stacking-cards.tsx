@@ -76,9 +76,9 @@ const StackingCardItem = ({
   const top = topPosition ?? `${5 + index * 3}%`;
 
   return (
-    <div className={cn("h-full sticky top-0", className)} {...props}>
+    <div className={cn("h-auto md:h-full md:sticky md:top-0", className)} {...props}>
       <motion.div
-        className={"origin-top relative h-full"}
+        className="relative h-full origin-top max-md:!top-0 max-md:!transform-none"
         style={{ top, scale }}
       >
         {children}

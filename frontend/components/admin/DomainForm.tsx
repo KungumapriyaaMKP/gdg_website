@@ -11,7 +11,7 @@ import {
   type DomainRow,
   type DomainInsert,
   type DomainUpdate,
-} from "@/lib/services/domains";
+} from "@/lib/utils/domain-helpers";
 import {
   createDomainAction,
   updateDomainAction,

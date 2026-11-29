@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/shared/Button";
 import { Container } from "@/components/shared/Container";
 
@@ -28,11 +28,20 @@ export function EventsHero() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
-          className="inline-flex items-center gap-2.5 rounded-full border border-border bg-surface/80 px-4 py-1.5 backdrop-blur-md shadow-soft"
+          className="relative inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 overflow-hidden rounded-lg border border-border/80 bg-surface/65 px-4 py-2 backdrop-blur-md shadow-soft"
         >
-          <Sparkles className="size-3.5 text-google-yellow" />
-          <span className="font-mono text-xs font-medium tracking-wide text-foreground-muted">
-            GDG on Campus · Sri Eshwar College of Engineering
+          <span className="font-display text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-foreground">
+            GDG on Campus
+          </span>
+          <span aria-hidden="true" className="hidden h-3.5 w-px bg-border-strong sm:inline-block" />
+          <span className="text-xs font-medium tracking-wide text-foreground-muted">
+            Sri Eshwar College of Engineering
+          </span>
+          <span aria-hidden="true" className="absolute inset-x-0 bottom-0 grid h-[2px] grid-cols-4">
+            <span className="bg-google-blue" />
+            <span className="bg-google-red" />
+            <span className="bg-google-yellow" />
+            <span className="bg-google-green" />
           </span>
         </motion.div>
 

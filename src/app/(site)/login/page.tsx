@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { StudentLoginForm } from "@/components/auth/StudentLoginForm";
+import { getAuthContext } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "Sign In",
@@ -12,6 +14,11 @@ interface LoginPageProps {
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
-  const params = await searchParams;
+  const [params, auth] = await Promise.all([searchParams, getAuthContext()]);
+
+  if (auth.user && auth.profile) {
+    redirect(auth.isStaff ? "/admin/dashboard" : "/dashboard");
+  }
+
   return <StudentLoginForm nextPath={params.next} initialError={params.error} />;
 }

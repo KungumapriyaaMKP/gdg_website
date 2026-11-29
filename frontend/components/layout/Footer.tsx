@@ -1,4 +1,6 @@
-import FuzzyCritterFooter, { type Critter, type FooterColumn } from "@/components/ui/fuzzy-critter-footer";
+import { LazyFuzzyCritterFooter } from "@/components/layout/LazyFuzzyCritterFooter";
+import { GdgMark } from "@/components/layout/Logo";
+import type { Critter, FooterColumn } from "@/components/ui/fuzzy-critter-footer";
 import { footerNav, siteConfig } from "@/lib/config/site";
 
 const GDG_CRITTERS: Critter[] = [
@@ -29,13 +31,15 @@ export function Footer() {
   ];
 
   return (
-    <FuzzyCritterFooter
+    <LazyFuzzyCritterFooter
       wordmark="GDG SECE"
+      logo={<GdgMark className="h-9 w-auto shrink-0" />}
       name={siteConfig.name}
       tagline={siteConfig.fullName}
       columns={columns}
       critters={GDG_CRITTERS}
-      copyright={`© ${year} ${siteConfig.name}. Google and the Google logo are trademarks of Google LLC.`}
+      density={0.65}
+      copyright={`© ${year} ${siteConfig.name}.`}
       legal={[]}
       dropLabel="Drop them again"
     />

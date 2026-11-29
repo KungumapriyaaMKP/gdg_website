@@ -347,33 +347,17 @@ export const CloudShader = ({
 
     let frame = 0;
     let running = true;
+    let inView = true;
+    let tabVisible = !document.hidden;
+    let lastDraw = 0;
+    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+    const minFrameInterval = isCoarsePointer ? 33 : 16;
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
-      const w = Math.max(1, Math.floor(width * dpr));
-      const h = Math.max(1, Math.floor(height * dpr));
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-      }
-      gl.viewport(0, 0, w, h);
-      gl.uniform2f(loc.res, w, h);
-    };
-
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvas);
-    resize();
-
-    const start = performance.now();
-    const draw = (now: number) => {
-      if (!running) return;
+    const uploadStaticUniforms = () => {
       const p = paramsRef.current;
-      const elapsed = reduceMotion ? 0 : ((now - start) / 1000) * p.speed;
       const isDark = document.documentElement.classList.contains("dark");
       const activeSkyTop = isDark ? p.skyTopColor : p.lightSkyTopColor;
       const activeSkyBottom = isDark ? p.skyBottomColor : p.lightSkyBottomColor;
@@ -387,7 +371,6 @@ export const CloudShader = ({
       const skyTop = parseHex(activeSkyTop);
       const skyBottom = parseHex(activeSkyBottom);
 
-      gl.uniform1f(loc.time, elapsed);
       gl.uniform1f(loc.count, Math.min(6, Math.max(1, p.count)));
       gl.uniform3f(loc.cloud, cloud[0], cloud[1], cloud[2]);
       gl.uniform3f(loc.googleBlue, gBlue[0], gBlue[1], gBlue[2]);
@@ -397,16 +380,102 @@ export const CloudShader = ({
       gl.uniform1f(loc.colorIntensity, activeIntensity);
       gl.uniform3f(loc.skyTop, skyTop[0], skyTop[1], skyTop[2]);
       gl.uniform3f(loc.skyBottom, skyBottom[0], skyBottom[1], skyBottom[2]);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      frame = requestAnimationFrame(draw);
     };
 
-    frame = requestAnimationFrame(draw);
+    const start = performance.now();
+    const renderFrame = (now: number) => {
+      const elapsed = reduceMotion ? 0 : ((now - start) / 1000) * paramsRef.current.speed;
+      gl.uniform1f(loc.time, elapsed);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+
+    const resize = () => {
+      // Clouds are soft atmospheric gradients: 1x on desktop and 0.75x on phones saves ~75% GPU fill rate.
+      const dpr = isCoarsePointer ? 0.75 : 1;
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      const w = Math.max(1, Math.floor(width * dpr));
+      const h = Math.max(1, Math.floor(height * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      gl.viewport(0, 0, w, h);
+      gl.uniform2f(loc.res, w, h);
+      if (reduceMotion) renderFrame(performance.now());
+    };
+
+    const draw = (now: number) => {
+      frame = 0;
+      if (!running || !inView || !tabVisible) return;
+      if (now - lastDraw >= minFrameInterval) {
+        lastDraw = now;
+        renderFrame(now);
+      }
+      if (!reduceMotion) {
+        frame = requestAnimationFrame(draw);
+      }
+    };
+
+    const kick = () => {
+      if (!running || !inView || !tabVisible) return;
+      if (reduceMotion) {
+        renderFrame(performance.now());
+        return;
+      }
+      if (!frame) {
+        frame = requestAnimationFrame(draw);
+      }
+    };
+
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+
+    const viewObserver = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry?.isIntersecting ?? true;
+        if (inView) {
+          kick();
+        } else if (frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
+      },
+      { threshold: 0 },
+    );
+    viewObserver.observe(canvas);
+
+    const themeObserver = new MutationObserver(() => {
+      uploadStaticUniforms();
+      if (reduceMotion) renderFrame(performance.now());
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    const onVisibility = () => {
+      tabVisible = !document.hidden;
+      if (tabVisible) {
+        kick();
+      } else if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    uploadStaticUniforms();
+    resize();
+    kick();
 
     return () => {
       running = false;
-      cancelAnimationFrame(frame);
+      if (frame) cancelAnimationFrame(frame);
       observer.disconnect();
+      viewObserver.disconnect();
+      themeObserver.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
       gl.deleteShader(vert);

@@ -104,7 +104,7 @@ export default async function MySessionsPage() {
                     </div>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-border flex items-center justify-between">
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
                     <Link
                       href={`/sessions/${s.slug}`}
                       className="text-xs font-semibold text-google-blue hover:underline"

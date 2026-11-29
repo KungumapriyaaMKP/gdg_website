@@ -94,7 +94,7 @@ export function JoinApplicationForm({
   return (
     <div className="py-12 md:py-20">
       <Container size="narrow">
-        <div className="mx-auto max-w-xl rounded-2xl border border-border bg-surface p-8 shadow-elevated">
+        <div className="mx-auto max-w-xl rounded-2xl border border-border bg-surface p-5 shadow-elevated sm:p-8">
           <SectionHeading
             as="h1"
             size="md"

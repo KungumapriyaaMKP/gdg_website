@@ -19,13 +19,25 @@ export function SessionsList({ sessions, isAuthenticated = false }: SessionsList
   const [searchQuery, setSearchQuery] = useState("");
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
-  // Automatically re-evaluate session statuses and join windows every 5 seconds
+  // Re-evaluate session statuses every 30s only while tab is visible and sessions exist
   useEffect(() => {
-    const interval = setInterval(() => {
-      setNowMs(Date.now());
-    }, 5000);
-    return () => clearInterval(interval);
-  }, []);
+    if (sessions.length === 0) return;
+
+    const tick = () => {
+      if (!document.hidden) {
+        setNowMs(Date.now());
+      }
+    };
+    const interval = setInterval(tick, 30000);
+    const onVisibility = () => {
+      if (!document.hidden) setNowMs(Date.now());
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [sessions.length]);
 
   const categorized = useMemo(() => {
     return sessions.map((s) => ({
@@ -83,7 +95,7 @@ export function SessionsList({ sessions, isAuthenticated = false }: SessionsList
         </div>
 
         {/* Filter Toolbar */}
-        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between rounded-xl border border-border bg-surface/80 p-4 backdrop-blur-md">
+        <div className="flex flex-col items-stretch justify-between gap-3 rounded-xl border border-border bg-surface/80 p-3.5 backdrop-blur-md sm:flex-row sm:items-center sm:p-4">
           {/* Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
             {(
@@ -99,7 +111,7 @@ export function SessionsList({ sessions, isAuthenticated = false }: SessionsList
                 type="button"
                 onClick={() => setFilterTab(tab.id)}
                 className={cn(
-                  "rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap",
+                  "whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-medium transition-colors sm:py-1.5",
                   filterTab === tab.id
                     ? "bg-google-blue text-white shadow-soft"
                     : "text-foreground-muted hover:bg-surface-hover hover:text-foreground"
@@ -111,14 +123,14 @@ export function SessionsList({ sessions, isAuthenticated = false }: SessionsList
           </div>
 
           {/* Search */}
-          <div className="relative min-w-[240px]">
+          <div className="relative w-full sm:w-64 sm:min-w-[240px]">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-foreground-subtle" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by topic or speaker..."
-              className="w-full rounded-full border border-border bg-surface-elevated pl-9 pr-4 py-1.5 text-xs text-foreground focus:border-google-blue focus:outline-none transition-colors"
+              className="w-full rounded-full border border-border bg-surface-elevated py-2 pl-9 pr-4 text-sm text-foreground transition-colors focus:border-google-blue focus:outline-none sm:py-1.5 sm:text-xs"
             />
           </div>
         </div>

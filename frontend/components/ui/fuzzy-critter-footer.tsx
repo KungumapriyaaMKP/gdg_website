@@ -24,6 +24,8 @@ export type FooterColumn = { title: string; links: FooterLink[] }
 export type FuzzyCritterFooterProps = {
   /** The giant word along the bottom; it fits the footer width */
   wordmark?: string
+  /** Optional logo rendered to the left of the brand name */
+  logo?: React.ReactNode
   /** Small name over the tagline */
   name?: string
   tagline?: string
@@ -57,10 +59,12 @@ export type FuzzyCritterFooterProps = {
 const CSS =
   ".fcf-root{position:relative;overflow:hidden;width:100%;box-sizing:border-box;padding:72px clamp(20px,5vw,64px) 0;border-top:1px solid var(--color-border);background:var(--color-background);color:var(--color-foreground);font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}" +
   ".fcf-root *,.fcf-root *::before,.fcf-root *::after{box-sizing:border-box}" +
-  ".fcf-top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);gap:48px}" +
+  ".fcf-top{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:40px clamp(48px,9vw,128px);max-width:72rem;margin:0 auto}" +
+  ".fcf-brand{display:flex;align-items:flex-start;gap:16px}" +
+  ".fcf-logo{flex-shrink:0;margin-top:2px}" +
   ".fcf-name{margin:0;font-size:22px;line-height:1.2;font-weight:500;letter-spacing:-.02em}" +
   ".fcf-tag{margin:8px 0 0;max-width:26ch;font-size:15px;line-height:1.5;color:var(--color-muted-foreground)}" +
-  ".fcf-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}" +
+  ".fcf-cols{display:flex;flex-wrap:wrap;justify-content:center;gap:32px clamp(48px,9vw,128px)}" +
   ".fcf-ct{margin:0 0 14px;font-size:13px;line-height:1.2;color:var(--color-muted-foreground)}" +
   ".fcf-list{margin:0;padding:0;list-style:none}" +
   ".fcf-list li{margin:0;line-height:1.3}" +
@@ -68,7 +72,7 @@ const CSS =
   ".fcf-link{position:relative;z-index:3;color:var(--color-foreground);text-decoration:none;font-size:15px;transition:color .2s ease}" +
   ".fcf-link:hover{color:var(--color-muted-foreground)}" +
   ".fcf-link:focus-visible,.fcf-again:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px;border-radius:2px}" +
-  ".fcf-bottom{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px 24px;margin-top:64px;padding-top:20px;border-top:1px solid var(--color-border);font-size:13px;line-height:1.3;color:var(--color-muted-foreground)}" +
+  ".fcf-bottom{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;text-align:center;gap:12px 24px;margin-top:64px;padding-top:20px;border-top:1px solid var(--color-border);font-size:13px;line-height:1.3;color:var(--color-muted-foreground)}" +
   ".fcf-legal{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:20px}" +
   ".fcf-legal .fcf-link{font-size:13px;color:var(--color-muted-foreground)}" +
   ".fcf-legal .fcf-link:hover{color:var(--color-foreground)}" +
@@ -88,7 +92,7 @@ const CSS =
   ".fcf-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}" +
   "@media (hover:hover) and (pointer:fine){.fcf-root.fcf-over{cursor:grab}}" +
   ".fcf-root.fcf-grab,.fcf-root.fcf-grab *{cursor:grabbing !important;user-select:none;-webkit-user-select:none}" +
-  "@media (max-width:760px){.fcf-top{grid-template-columns:minmax(0,1fr);gap:36px}.fcf-cols{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:32px}}" +
+  "@media (max-width:760px){.fcf-root{padding:48px 20px 0}.fcf-top{flex-direction:column;align-items:center;text-align:center;gap:32px}.fcf-brand{flex-direction:column;align-items:center;gap:12px}.fcf-tag{margin-inline:auto}.fcf-cols{justify-content:center;gap:28px 44px}.fcf-bottom{margin-top:40px;padding-top:16px}.fcf-word{margin-top:36px}}" +
   "@media (prefers-reduced-motion:reduce){.fcf-stage,.fcf-link,.fcf-again{transition:none}}"
 
 const DEFAULT_COLUMNS: FooterColumn[] = [
@@ -418,6 +422,7 @@ type Rig = {
 
 export default function FuzzyCritterFooter({
   wordmark = "Tuftworks",
+  logo,
   name = "Tuftworks",
   tagline = "Soft little things that sit on your desk.",
   columns = DEFAULT_COLUMNS,
@@ -458,7 +463,7 @@ export default function FuzzyCritterFooter({
     } catch {
       return // no WebGL: the footer still works, just without its residents
     }
-    gl.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
+    gl.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1))
     gl.setClearColor(0x000000, 0)
     gl.domElement.className = "fcf-canvas"
     stage.appendChild(gl.domElement)
@@ -509,7 +514,7 @@ export default function FuzzyCritterFooter({
     })()
     const card = strandCard()
     const white = new THREE.MeshBasicMaterial({ color: 0xffffff })
-    const strands = Math.round(10000 * Math.max(0.2, density) * (world.w < 640 ? 0.6 : 1))
+    const strands = Math.round(10000 * Math.max(0.2, density) * (world.w < 768 ? 0.45 : 1))
 
     const bodies: Body[] = []
     const rigs: Rig[] = critters.map((spec, i) => {
@@ -875,16 +880,30 @@ export default function FuzzyCritterFooter({
       if (!en) return
       onScreen = en.isIntersecting
       if (onScreen) watch()
-      if (onScreen && !raf) {
+      if (onScreen && !document.hidden && !raf) {
         last = performance.now()
         raf = requestAnimationFrame(frame)
       }
     }, { threshold: [0, 0.2, 0.4] })
     io.observe(root)
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (raf) {
+          cancelAnimationFrame(raf)
+          raf = 0
+        }
+      } else if (onScreen && !raf) {
+        last = performance.now()
+        raf = requestAnimationFrame(frame)
+      }
+    }
+    document.addEventListener("visibilitychange", onVisibility)
     stage.classList.add("fcf-ready")
 
     return () => {
       stage.classList.remove("fcf-ready")
+      document.removeEventListener("visibilitychange", onVisibility)
       timers.forEach(clearTimeout)
       cancelAnimationFrame(raf)
       io.disconnect()
@@ -971,9 +990,12 @@ export default function FuzzyCritterFooter({
     <footer ref={rootRef} className={"fcf-root" + (className ? " " + className : "")}>
       <style>{CSS}</style>
       <div className="fcf-top">
-        <div>
-          <p className="fcf-name">{name}</p>
-          <p className="fcf-tag">{tagline}</p>
+        <div className="fcf-brand">
+          {logo ? <div className="fcf-logo">{logo}</div> : null}
+          <div>
+            <p className="fcf-name">{name}</p>
+            <p className="fcf-tag">{tagline}</p>
+          </div>
         </div>
         <nav className="fcf-cols" aria-label="Footer">
           {columns.map((col) => (

@@ -47,6 +47,9 @@ export const InteractiveTravelCard = React.forwardRef<
     const rotateY = useTransform(springX, [-0.5, 0.5], ["-10.5deg", "10.5deg"]);
 
     const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+      if (typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches) {
+        return;
+      }
       const rect = e.currentTarget.getBoundingClientRect();
       const { width, height, left, top } = rect;
       const mouseXVal = e.clientX - left;
@@ -73,7 +76,7 @@ export const InteractiveTravelCard = React.forwardRef<
           transformStyle: "preserve-3d",
         }}
         className={cn(
-          "relative h-[26rem] w-full rounded-2xl bg-transparent shadow-2xl border border-border/30",
+          "relative h-[21rem] w-full rounded-2xl border border-border/30 bg-transparent shadow-2xl sm:h-[24rem] lg:h-[26rem]",
           className
         )}
       >
@@ -82,13 +85,15 @@ export const InteractiveTravelCard = React.forwardRef<
             transform: "translateZ(50px)",
             transformStyle: "preserve-3d",
           }}
-          className="absolute inset-4 grid h-[calc(100%-2rem)] w-[calc(100%-2rem)] grid-rows-[1fr_auto] overflow-hidden rounded-xl shadow-lg"
+          className="absolute inset-2.5 grid h-[calc(100%-1.25rem)] w-[calc(100%-1.25rem)] grid-rows-[1fr_auto] overflow-hidden rounded-xl shadow-lg sm:inset-4 sm:h-[calc(100%-2rem)] sm:w-[calc(100%-2rem)]"
         >
           {/* Background Image */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={imageUrl}
             alt={`${title}, ${subtitle}`}
+            loading="lazy"
+            decoding="async"
             className="absolute inset-0 h-full w-full rounded-xl object-cover object-center"
           />
 

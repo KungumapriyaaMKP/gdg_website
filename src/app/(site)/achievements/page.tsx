@@ -89,7 +89,7 @@ export default async function AchievementsPage() {
           </div>
         ) : (
           <div className="rounded-2xl border border-dashed border-border py-16 text-center text-sm text-foreground-muted">
-            No achievements published in the database yet.
+            No achievements published yet.
           </div>
         )}
         </div>
