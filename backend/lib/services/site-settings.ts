@@ -9,16 +9,20 @@ export async function getPublicSiteSetting<T = unknown>(key: string): Promise<T 
 
   return unstable_cache(
     async () => {
-      const supabase = createPublicClient();
-      const { data, error } = await supabase
-        .from("site_settings")
-        .select("value")
-        .eq("key", key)
-        .eq("is_public", true)
-        .single();
+      try {
+        const supabase = createPublicClient();
+        const { data, error } = await supabase
+          .from("site_settings")
+          .select("value")
+          .eq("key", key)
+          .eq("is_public", true)
+          .single();
 
-      if (error || !data) return null;
-      return data.value as T;
+        if (error || !data) return null;
+        return data.value as T;
+      } catch {
+        return null;
+      }
     },
     [`public-site-setting-${key}`],
     { revalidate: 60, tags: ["site-settings", `site-setting-${key}`] }

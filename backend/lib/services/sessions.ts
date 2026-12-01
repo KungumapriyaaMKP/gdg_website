@@ -51,15 +51,20 @@ function mapRowToSession(
 
 const getCachedPublicSessionsRows = unstable_cache(
   async () => {
-    const supabase = createPublicClient();
-    const { data, error } = await supabase
-      .from("sessions")
-      .select("*, domain:domains(name)")
-      .eq("status", "published")
-      .order("session_date", { ascending: false });
+    if (!isSupabaseConfigured()) return [];
+    try {
+      const supabase = createPublicClient();
+      const { data, error } = await supabase
+        .from("sessions")
+        .select("*, domain:domains(name)")
+        .eq("status", "published")
+        .order("session_date", { ascending: false });
 
-    if (error || !data) return [];
-    return data;
+      if (error || !data) return [];
+      return data;
+    } catch {
+      return [];
+    }
   },
   ["public-published-sessions"],
   { revalidate: 60, tags: ["sessions"] }

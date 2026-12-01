@@ -1,16 +1,25 @@
 import type { NavItem, SocialLink } from "@/types";
 
 function resolveSiteUrl(): string {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (configured) {
-    return configured.startsWith("http://") || configured.startsWith("https://")
-      ? configured.replace(/\/+$/, "")
-      : `https://${configured.replace(/\/+$/, "")}`;
+  const candidates = [
+    process.env.NEXT_PUBLIC_SITE_URL?.trim(),
+    process.env.VERCEL_URL?.trim(),
+  ];
+
+  for (const raw of candidates) {
+    if (!raw) continue;
+    const normalized =
+      raw.startsWith("http://") || raw.startsWith("https://")
+        ? raw.replace(/\/+$/, "")
+        : `https://${raw.replace(/\/+$/, "")}`;
+    try {
+      new URL(normalized);
+      return normalized;
+    } catch {
+      // Ignore malformed env value and fall through
+    }
   }
-  const vercelUrl = process.env.VERCEL_URL?.trim();
-  if (vercelUrl) {
-    return `https://${vercelUrl.replace(/\/+$/, "")}`;
-  }
+
   return "http://localhost:3000";
 }
 

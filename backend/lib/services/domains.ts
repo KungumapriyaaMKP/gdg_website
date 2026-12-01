@@ -34,19 +34,23 @@ export const getPublicDomains = unstable_cache(
       }));
     }
 
-    const supabase = createPublicClient();
-    const { data, error } = await supabase
-      .from("domains")
-      .select("*")
-      .eq("status", "published")
-      .order("display_order", { ascending: true });
+    try {
+      const supabase = createPublicClient();
+      const { data, error } = await supabase
+        .from("domains")
+        .select("*")
+        .eq("status", "published")
+        .order("display_order", { ascending: true });
 
-    if (error) {
-      console.error("Error fetching public domains:", error);
-    }
+      if (error) {
+        console.error("Error fetching public domains:", error);
+      }
 
-    if (data && data.length > 0) {
-      return data;
+      if (data && data.length > 0) {
+        return data;
+      }
+    } catch (err) {
+      console.error("Error fetching public domains:", err);
     }
 
     // If the database table has no published rows yet, display the 8 official chapter domains

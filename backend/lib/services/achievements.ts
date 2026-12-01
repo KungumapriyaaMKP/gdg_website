@@ -11,19 +11,23 @@ export type AchievementUpdate = Database["public"]["Tables"]["achievements"]["Up
 export const getPublicAchievements = unstable_cache(
   async () => {
     if (!isSupabaseConfigured()) return [];
-    const supabase = createPublicClient();
-    const { data, error } = await supabase
-      .from("achievements")
-      .select("*")
-      .eq("status", "published")
-      .order("display_order", { ascending: true })
-      .order("date_awarded", { ascending: false });
+    try {
+      const supabase = createPublicClient();
+      const { data, error } = await supabase
+        .from("achievements")
+        .select("*")
+        .eq("status", "published")
+        .order("display_order", { ascending: true })
+        .order("date_awarded", { ascending: false });
 
-    if (error) {
-      console.error("Error fetching achievements:", error);
+      if (error) {
+        console.error("Error fetching achievements:", error);
+        return [];
+      }
+      return data;
+    } catch {
       return [];
     }
-    return data;
   },
   ["public-achievements"],
   { revalidate: 60, tags: ["achievements"] }

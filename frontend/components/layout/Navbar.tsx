@@ -25,6 +25,7 @@ import { useScrolled } from "@/hooks/use-scrolled";
 import { mainNav } from "@/lib/config/site";
 import { breakpoints, duration, easing } from "@/lib/design/tokens";
 import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { cn } from "@/lib/utils/cn";
 import type { AppRole } from "@/types/database";
 
@@ -71,42 +72,49 @@ export function Navbar({ initialAuth }: NavbarProps) {
 
   // Listen to Supabase Auth state changes (SIGNED_IN, SIGNED_OUT, TOKEN_REFRESHED)
   useEffect(() => {
-    const supabase = createClient();
+    if (!isSupabaseConfigured()) return;
 
-    const syncProfile = async (userId: string, fallbackEmail: string) => {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("full_name, avatar_url, role, is_active")
-        .eq("id", userId)
-        .maybeSingle();
+    let subscription: { unsubscribe: () => void } | undefined;
 
-      if (profile && profile.is_active) {
-        setClientAuthOverride({
-          id: userId,
-          email: fallbackEmail,
-          fullName: profile.full_name || fallbackEmail.split("@")[0] || "Member",
-          avatarUrl: profile.avatar_url ?? null,
-          role: profile.role,
-        });
-      }
-    };
+    try {
+      const supabase = createClient();
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT" || !session?.user) {
-        setClientAuthOverride(null);
-        setMenuOpen(false);
-        return;
-      }
+      const syncProfile = async (userId: string, fallbackEmail: string) => {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("full_name, avatar_url, role, is_active")
+          .eq("id", userId)
+          .maybeSingle();
 
-      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
-        void syncProfile(session.user.id, session.user.email ?? "");
-      }
-    });
+        if (profile && profile.is_active) {
+          setClientAuthOverride({
+            id: userId,
+            email: fallbackEmail,
+            fullName: profile.full_name || fallbackEmail.split("@")[0] || "Member",
+            avatarUrl: profile.avatar_url ?? null,
+            role: profile.role,
+          });
+        }
+      };
+
+      const { data } = supabase.auth.onAuthStateChange((event, session) => {
+        if (event === "SIGNED_OUT" || !session?.user) {
+          setClientAuthOverride(null);
+          setMenuOpen(false);
+          return;
+        }
+
+        if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
+          void syncProfile(session.user.id, session.user.email ?? "");
+        }
+      });
+      subscription = data.subscription;
+    } catch {
+      return;
+    }
 
     return () => {
-      subscription.unsubscribe();
+      subscription?.unsubscribe();
     };
   }, []);
 
@@ -160,8 +168,10 @@ export function Navbar({ initialAuth }: NavbarProps) {
   const handleLogout = async () => {
     setSigningOut(true);
     try {
-      const supabase = createClient();
-      await supabase.auth.signOut();
+      if (isSupabaseConfigured()) {
+        const supabase = createClient();
+        await supabase.auth.signOut();
+      }
       setClientAuthOverride(null);
       setMenuOpen(false);
       setOpen(false);
