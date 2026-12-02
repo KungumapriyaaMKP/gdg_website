@@ -68,16 +68,21 @@ export function LazyFuzzyCritterFooter(props: FuzzyCritterFooterProps) {
                   {col.title}
                 </p>
                 <ul className="space-y-2.5 text-[15px]">
-                  {col.links.map((l) => (
-                    <li key={l.label}>
-                      <a
-                        href={l.href}
-                        className="text-foreground transition-colors hover:text-foreground-muted"
-                      >
-                        {l.label}
-                      </a>
-                    </li>
-                  ))}
+                  {col.links.map((l) => {
+                    const external = /^https?:\/\//.test(l.href);
+                    return (
+                      <li key={l.label}>
+                        <a
+                          href={l.href}
+                          target={external ? "_blank" : undefined}
+                          rel={external ? "noopener noreferrer" : undefined}
+                          className="text-foreground transition-colors hover:text-foreground-muted"
+                        >
+                          {l.label}
+                        </a>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             ))}

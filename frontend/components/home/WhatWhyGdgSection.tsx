@@ -85,10 +85,10 @@ const WHY_REASONS = [
   },
 ] as const;
 
-export function WhatWhyGdgSection() {
+export function WhatIsGdgSection() {
   return (
     <section className="relative border-t border-border bg-background py-section">
-      <Container className="flex flex-col gap-20">
+      <Container>
         {/* PART 1: WHAT IS GDG */}
         <div className="grid items-center gap-10 lg:grid-cols-12">
           <div className="flex flex-col gap-6 lg:col-span-7">
@@ -113,7 +113,7 @@ export function WhatWhyGdgSection() {
             {WHAT_PILLARS.map((pillar) => (
               <div
                 key={pillar.label}
-                className={`rounded-none border border-border bg-surface p-5 shadow-soft transition-all duration-300 ${pillar.borderHover} hover:-translate-y-0.5`}
+                className={`rounded-2xl border border-border bg-surface p-5 shadow-soft transition-all duration-300 ${pillar.borderHover} hover:-translate-y-0.5`}
               >
                 <div className="flex items-center gap-2.5">
                   <span className={`size-2.5 rounded-full ${pillar.dotClass}`} />
@@ -128,74 +128,89 @@ export function WhatWhyGdgSection() {
             ))}
           </div>
         </div>
-
-        {/* PART 2: WHY GDG ON CAMPUS SECE */}
-        <div className="flex flex-col gap-12 border-t border-border pt-16">
-          <SectionHeading
-            align="center"
-            eyebrow="Why GDG on Campus – SECE?"
-            title="Designed to accelerate your developer journey"
-            description="Four reasons why student developers, designers, and innovators build with our chapter at Sri Eshwar College of Engineering."
-            accent="green"
-          />
-
-          <StackingCards
-            totalCards={WHY_REASONS.length}
-            scaleMultiplier={0.04}
-            className="relative mx-auto flex w-full max-w-6xl flex-col gap-6 pb-8 md:gap-0 md:pb-28"
-          >
-            {WHY_REASONS.map((item, index) => {
-              const Icon = item.icon;
-              return (
-                <StackingCardItem
-                  key={item.title}
-                  index={index}
-                  topPosition={`${92 + index * 20}px`}
-                  className="md:h-[460px] lg:h-[520px]"
-                >
-                  <div
-                    className={`group relative flex flex-col gap-6 overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-soft transition-all duration-300 sm:gap-8 sm:rounded-3xl sm:p-8 md:min-h-[390px] md:flex-row md:items-center md:justify-between md:gap-10 lg:min-h-[420px] lg:gap-12 lg:p-12 ${item.accentBorder}`}
-                  >
-                    {/* Top Google color accent bar */}
-                    <div className={`absolute inset-x-0 top-0 h-1.5 ${item.barColor} opacity-90`} />
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-3">
-                        <div
-                          className={`flex size-10 shrink-0 items-center justify-center rounded-xl border sm:size-11 ${item.iconBg}`}
-                        >
-                          <Icon className="size-5" />
-                        </div>
-                        <span className="font-mono text-[0.7rem] font-medium tracking-wider text-foreground-subtle sm:text-xs">
-                          {item.eyebrow}
-                        </span>
-                      </div>
-
-                      <h3 className="mt-4 font-display text-xl font-bold text-foreground sm:mt-6 sm:text-3xl lg:text-4xl">
-                        {item.title}
-                      </h3>
-                      <p className="mt-3 text-sm leading-relaxed text-foreground-muted sm:mt-4 sm:text-base lg:text-lg">
-                        {item.description}
-                      </p>
-                    </div>
-
-                    <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-xl border border-border/60 bg-surface-elevated sm:rounded-2xl md:w-[46%] lg:w-[48%]">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={item.image}
-                        alt={item.imageAlt}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                    </div>
-                  </div>
-                </StackingCardItem>
-              );
-            })}
-          </StackingCards>
-        </div>
       </Container>
     </section>
+  );
+}
+
+export function WhyGdgSection() {
+  return (
+    <section className="relative border-t border-border bg-background py-section">
+      <Container className="flex flex-col gap-12">
+        {/* PART 2: WHY GDG ON CAMPUS SECE */}
+        <SectionHeading
+          align="center"
+          eyebrow="Why GDG on Campus – SECE?"
+          title="Designed to accelerate your developer journey"
+          description="Four reasons why student developers, designers, and innovators build with our chapter at Sri Eshwar College of Engineering."
+          accent="green"
+        />
+
+        <StackingCards
+          totalCards={WHY_REASONS.length}
+          scaleMultiplier={0.04}
+          className="relative mx-auto flex w-full max-w-6xl flex-col gap-6 pb-8 md:gap-0 md:pb-28"
+        >
+          {WHY_REASONS.map((item, index) => {
+            const Icon = item.icon;
+            return (
+              <StackingCardItem
+                key={item.title}
+                index={index}
+                topPosition={`${92 + index * 20}px`}
+                className="md:h-[460px] lg:h-[520px]"
+              >
+                <div
+                  className={`group relative flex flex-col gap-6 overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-soft transition-all duration-300 sm:gap-8 sm:rounded-3xl sm:p-8 md:min-h-[390px] md:flex-row md:items-center md:justify-between md:gap-10 lg:min-h-[420px] lg:gap-12 lg:p-12 ${item.accentBorder}`}
+                >
+                  {/* Top Google color accent bar */}
+                  <div className={`absolute inset-x-0 top-0 h-1.5 ${item.barColor} opacity-90`} />
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`flex size-10 shrink-0 items-center justify-center rounded-xl border sm:size-11 ${item.iconBg}`}
+                      >
+                        <Icon className="size-5" />
+                      </div>
+                      <span className="font-mono text-[0.7rem] font-medium tracking-wider text-foreground-subtle sm:text-xs">
+                        {item.eyebrow}
+                      </span>
+                    </div>
+
+                    <h3 className="mt-4 font-display text-xl font-bold text-foreground sm:mt-6 sm:text-3xl lg:text-4xl">
+                      {item.title}
+                    </h3>
+                    <p className="mt-3 text-sm leading-relaxed text-foreground-muted sm:mt-4 sm:text-base lg:text-lg">
+                      {item.description}
+                    </p>
+                  </div>
+
+                  <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-xl border border-border/60 bg-surface-elevated sm:rounded-2xl md:w-[46%] lg:w-[48%]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={item.image}
+                      alt={item.imageAlt}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                </div>
+              </StackingCardItem>
+            );
+          })}
+        </StackingCards>
+      </Container>
+    </section>
+  );
+}
+
+export function WhatWhyGdgSection() {
+  return (
+    <>
+      <WhatIsGdgSection />
+      <WhyGdgSection />
+    </>
   );
 }

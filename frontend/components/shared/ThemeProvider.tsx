@@ -14,12 +14,9 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 function subscribeTheme(callback: () => void) {
   window.addEventListener("storage", callback);
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
-  media.addEventListener("change", callback);
 
   return () => {
     window.removeEventListener("storage", callback);
-    media.removeEventListener("change", callback);
   };
 }
 
@@ -27,7 +24,7 @@ function getThemeSnapshot(): Theme {
   if (typeof window === "undefined") return "dark";
   const saved = localStorage.getItem("gdg-theme") as Theme | null;
   if (saved === "light" || saved === "dark") return saved;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return "dark";
 }
 
 function getServerSnapshot(): Theme {
