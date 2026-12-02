@@ -75,15 +75,18 @@ export function Footer() {
 
   return (
     <footer className="relative overflow-hidden border-t border-border bg-surface/50 text-foreground">
-      {/* 4-Color Google Brand Hairline Accent */}
+      {/* Animated 4-Color Google Brand Hairline Accent */}
       <div
         aria-hidden="true"
-        className="grid h-[2px] w-full grid-cols-4"
+        className="relative h-[3px] w-full overflow-hidden"
       >
-        <span className="bg-google-blue" />
-        <span className="bg-google-red" />
-        <span className="bg-google-yellow" />
-        <span className="bg-google-green" />
+        <div
+          className="h-full w-[200%] motion-safe:animate-[gdg-marquee_6s_linear_infinite]"
+          style={{
+            backgroundImage:
+              "linear-gradient(90deg, #4285F4 0%, #EA4335 12.5%, #FBBC04 25%, #34A853 37.5%, #4285F4 50%, #EA4335 62.5%, #FBBC04 75%, #34A853 87.5%, #4285F4 100%)",
+          }}
+        />
       </div>
 
       {/* Subtle Ambient Corner Glow */}
@@ -118,9 +121,8 @@ export function Footer() {
               </span>
             </Link>
 
-            <p className="max-w-sm text-sm leading-relaxed text-foreground-muted">
-              {siteConfig.fullName} — student-led developer community
-              building real-world software with Google technologies.
+            <p className="max-w-xs text-sm leading-relaxed text-foreground-muted">
+              Student-led developer community at {siteConfig.institution}.
             </p>
 
             <p className="inline-flex items-center gap-1.5 font-mono text-xs text-foreground-subtle">
