@@ -30,7 +30,7 @@ export default async function SiteLayout({ children }: Readonly<{ children: Reac
       </a>
       <BannerBackground />
       <Navbar initialAuth={initialAuth} />
-      <main id="main-content" className="flex min-h-dvh flex-col pt-nav">
+      <main id="main-content" className="flex min-h-dvh flex-col pt-20 sm:pt-24">
         {children}
       </main>
       <Footer />

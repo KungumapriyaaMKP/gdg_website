@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { Container } from "@/components/shared/Container";
+import {
+  FacultyMentorSpotlight,
+  GdgLeadsSection,
+} from "@/components/team/TeamEditorialSections";
 import { getPublicSiteSetting } from "@/lib/services/site-settings";
 
 export const metadata: Metadata = {
@@ -11,41 +14,6 @@ export const metadata: Metadata = {
   description:
     "Meet the Faculty Mentor, GDG Leads, mission, and core pillars of Google Developer Groups on Campus at Sri Eshwar College of Engineering.",
 };
-
-const FACULTY_MENTOR = {
-  name: "Karthick Raja",
-  role: "Faculty Mentor of GDG",
-  eyebrow: "Faculty Mentor · GDG on Campus SECE",
-  image: "/images/team/karthick-raja.jpg",
-  bio: "Guiding student organizers, domain leads, and campus builders at Sri Eshwar College of Engineering, fostering an engineering culture rooted in mentorship, technical rigor, and meaningful community impact.",
-};
-
-const GDG_LEADS = [
-  {
-    name: "Thamilarasan G P",
-    role: "GDGoC Organizer",
-    chapter: "GDG on Campus · SECE",
-    image: "/images/team/thamilarasan-gp.jpg",
-    barClass: "bg-google-blue",
-    accentText: "text-google-blue",
-  },
-  {
-    name: "Kungumapriyaa M",
-    role: "GDGoC Organizer",
-    chapter: "GDG on Campus · SECE",
-    image: "/images/team/kungumapriyaa-m.jpg",
-    barClass: "bg-google-red",
-    accentText: "text-google-red",
-  },
-  {
-    name: "Sangamitra P",
-    role: "GDGoC Organizer",
-    chapter: "GDG on Campus · SECE",
-    image: "/images/team/sangamitra-p.jpg",
-    barClass: "bg-google-green",
-    accentText: "text-google-green",
-  },
-] as const;
 
 const PILLARS = [
   {
@@ -193,120 +161,10 @@ export default async function AboutPage() {
         </section>
 
         {/* 2. FACULTY MENTOR SPOTLIGHT */}
-        <section className="flex flex-col gap-8">
-          <div className="flex flex-col gap-2">
-            <span className="font-mono text-eyebrow uppercase text-google-blue">
-              Chapter Guidance
-            </span>
-            <h2 className="font-display text-display-md font-bold tracking-tight text-foreground">
-              Faculty Mentor
-            </h2>
-          </div>
-
-          <div className="relative overflow-hidden rounded-xs border border-border bg-surface shadow-soft">
-            <div aria-hidden="true" className="h-[2px] w-full bg-google-blue" />
-
-            <div className="grid items-stretch md:grid-cols-12">
-              {/* Portrait */}
-              <div className="relative aspect-square w-full overflow-hidden bg-surface-elevated md:col-span-5 md:aspect-auto md:min-h-[380px] lg:col-span-4">
-                <Image
-                  src={FACULTY_MENTOR.image}
-                  alt={`${FACULTY_MENTOR.name} – ${FACULTY_MENTOR.role}`}
-                  fill
-                  priority
-                  sizes="(max-width: 768px) 100vw, 380px"
-                  className="object-cover object-top"
-                />
-              </div>
-
-              {/* Bio & Identity */}
-              <div className="flex flex-col justify-between gap-8 p-7 sm:p-10 md:col-span-7 lg:col-span-8 lg:p-12">
-                <div className="flex flex-col gap-4">
-                  <span className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-google-blue">
-                    {FACULTY_MENTOR.eyebrow}
-                  </span>
-
-                  <div>
-                    <h3 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                      {FACULTY_MENTOR.name}
-                    </h3>
-                    <p className="mt-1.5 text-sm font-medium text-foreground-muted sm:text-base">
-                      {FACULTY_MENTOR.role}
-                    </p>
-                  </div>
-
-                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-foreground-muted sm:text-base">
-                    {FACULTY_MENTOR.bio}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
-                  <span className="font-mono text-xs text-foreground-subtle">{institution}</span>
-                  <span className="inline-flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.14em] text-foreground-muted">
-                    <span aria-hidden="true" className="size-1.5 rounded-full bg-google-blue" />
-                    Faculty Advisor
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+        <FacultyMentorSpotlight institution={institution} />
 
         {/* 3. GDG LEADS */}
-        <section className="flex flex-col gap-10">
-          <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-end">
-            <div className="flex flex-col gap-2">
-              <span className="font-mono text-eyebrow uppercase text-google-red">
-                Chapter Leadership
-              </span>
-              <h2 className="font-display text-display-md font-bold tracking-tight text-foreground">
-                GDG Leads
-              </h2>
-            </div>
-            <p className="max-w-md text-sm text-foreground-muted">
-              Student organizers driving technical programs, community events, and chapter growth
-              across SECE.
-            </p>
-          </div>
-
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {GDG_LEADS.map((lead) => (
-              <article
-                key={lead.name}
-                className="group flex flex-col overflow-hidden rounded-xs border border-border bg-surface shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-elevated"
-              >
-                <div className="relative aspect-square w-full overflow-hidden bg-surface-elevated">
-                  <Image
-                    src={lead.image}
-                    alt={`${lead.name} – ${lead.role}`}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
-                    className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                  />
-                </div>
-
-                <div aria-hidden="true" className={`h-[2px] w-full ${lead.barClass}`} />
-
-                <div className="flex flex-1 flex-col justify-between gap-3 p-6">
-                  <div>
-                    <p
-                      className={`font-mono text-[0.68rem] font-semibold uppercase tracking-[0.15em] ${lead.accentText}`}
-                    >
-                      {lead.role}
-                    </p>
-                    <h3 className="mt-1.5 font-display text-xl font-bold tracking-tight text-foreground">
-                      {lead.name}
-                    </h3>
-                  </div>
-
-                  <p className="border-t border-border pt-3 font-mono text-[0.7rem] text-foreground-subtle">
-                    {lead.chapter}
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
+        <GdgLeadsSection />
 
         {/* 4. CORE PILLARS */}
         <section className="flex flex-col gap-8">

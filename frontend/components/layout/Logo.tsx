@@ -65,7 +65,35 @@ export function GdgMark({ className }: { className?: string }) {
 }
 
 /** Official GDG `< >` bracket mark with wordmark. */
-export function Logo({ className }: { className?: string }) {
+export function Logo({
+  className,
+  variant = "default",
+}: {
+  className?: string;
+  variant?: "default" | "pill";
+}) {
+  if (variant === "pill") {
+    return (
+      <Link
+        href="/"
+        aria-label={`${siteConfig.name} – home`}
+        className={cn("group inline-flex min-w-0 items-center gap-2.5 rounded-full pr-1 sm:gap-3", className)}
+      >
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-2xl border border-border/80 bg-surface-elevated/70 shadow-xs transition-transform duration-(--duration-base) ease-standard group-hover:scale-105 sm:size-11">
+          <GdgMark className="h-4 w-auto sm:h-5" />
+        </span>
+        <span className="flex min-w-0 flex-col leading-none">
+          <span className="truncate font-display text-[0.85rem] font-bold tracking-tight text-foreground sm:text-[0.95rem]">
+            {siteConfig.name}
+          </span>
+          <span className="mt-1 hidden font-mono text-[0.65rem] text-foreground-muted sm:block">
+            {siteConfig.institution}
+          </span>
+        </span>
+      </Link>
+    );
+  }
+
   return (
     <Link
       href="/"
