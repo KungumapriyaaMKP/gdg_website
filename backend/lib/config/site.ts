@@ -34,6 +34,8 @@ export const siteConfig = {
   description:
     "The official website of Google Developer Groups on Campus at Sri Eshwar College of Engineering.",
   url: resolveSiteUrl(),
+  communityUrl:
+    "https://gdg.community.dev/gdg-on-campus-sri-eshwar-college-of-engineering-coimbatore-india/",
   socials: [] as SocialLink[],
   contactEmail: null as string | null,
 } as const;
@@ -47,7 +49,10 @@ export const mainNav: NavItem[] = [
   { label: "Achievements", href: "/achievements" },
 ];
 
-export const joinNavItem: NavItem = { label: "Join the community", href: "/join" };
+export const joinNavItem: NavItem = {
+  label: "Join Chapter",
+  href: "https://gdg.community.dev/gdg-on-campus-sri-eshwar-college-of-engineering-coimbatore-india/",
+};
 
 export const footerNav: { title: string; items: NavItem[] }[] = [
   {

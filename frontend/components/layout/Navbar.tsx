@@ -360,12 +360,14 @@ export function Navbar({ initialAuth }: NavbarProps) {
                 >
                   Sign In
                 </Link>
-                <Link
+                <a
                   href={joinNavItem.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex h-10 items-center justify-center rounded-full bg-google-blue px-6 text-sm font-semibold text-white shadow-glow-blue transition-colors hover:bg-google-blue-dark"
                 >
                   Join Chapter
-                </Link>
+                </a>
               </div>
             )}
 
@@ -502,14 +504,16 @@ export function Navbar({ initialAuth }: NavbarProps) {
                   </div>
                 ) : (
                   <div className="flex flex-col gap-2.5">
-                    <Link
+                    <a
                       href={joinNavItem.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       onClick={close}
                       className="flex items-center justify-center gap-2 rounded-full bg-google-blue py-3 text-sm font-semibold text-white shadow-glow-blue transition-colors hover:bg-google-blue-dark"
                     >
                       <span>Join Chapter</span>
                       <ArrowRight className="size-4" />
-                    </Link>
+                    </a>
                     <Link
                       href="/login"
                       onClick={close}

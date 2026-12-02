@@ -7,6 +7,7 @@ import { LazyHeroCritters } from "@/components/home/LazyHeroCritters";
 import { Button } from "@/components/shared/Button";
 import { Container } from "@/components/shared/Container";
 import { GDG_CRITTERS } from "@/components/ui/fuzzy-critter-stage";
+import { siteConfig } from "@/lib/config/site";
 
 const SECE_LETTERS = [
   { char: "S", className: "text-google-blue" },
@@ -107,7 +108,8 @@ export function HeroSection() {
           {/* Primary & Secondary CTAs */}
           <div className="motion-safe:animate-fade-up flex w-full flex-wrap items-center justify-center gap-3 pt-1 [animation-delay:180ms] sm:mb-6 sm:w-auto sm:gap-3.5 sm:pt-2">
             <Button
-              href="/join"
+              href={siteConfig.communityUrl}
+              external
               size="lg"
               className="h-11 px-5 text-sm shadow-glow-blue hover:-translate-y-0.5 sm:h-13 sm:px-7 sm:text-base"
               rightIcon={<ArrowRight className="size-4" />}
