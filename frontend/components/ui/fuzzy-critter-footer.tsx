@@ -132,11 +132,21 @@ export default function FuzzyCritterFooter({
             <div key={col.title}>
               <p className="fcf-ct">{col.title}</p>
               <ul className="fcf-list">
-                {col.links.map((l) => (
-                  <li key={l.label}>
-                    <a className="fcf-link" href={l.href}>{l.label}</a>
-                  </li>
-                ))}
+                {col.links.map((l) => {
+                  const external = /^https?:\/\//.test(l.href)
+                  return (
+                    <li key={l.label}>
+                      <a
+                        className="fcf-link"
+                        href={l.href}
+                        target={external ? "_blank" : undefined}
+                        rel={external ? "noopener noreferrer" : undefined}
+                      >
+                        {l.label}
+                      </a>
+                    </li>
+                  )
+                })}
               </ul>
             </div>
           ))}

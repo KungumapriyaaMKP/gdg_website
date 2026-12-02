@@ -8,6 +8,8 @@ export interface NavItem {
 export type SocialPlatform =
   | "instagram"
   | "linkedin"
+  | "discord"
+  | "whatsapp"
   | "github"
   | "x"
   | "youtube"

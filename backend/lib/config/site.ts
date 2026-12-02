@@ -36,7 +36,23 @@ export const siteConfig = {
   url: resolveSiteUrl(),
   communityUrl:
     "https://gdg.community.dev/gdg-on-campus-sri-eshwar-college-of-engineering-coimbatore-india/",
-  socials: [] as SocialLink[],
+  socials: [
+    {
+      platform: "instagram",
+      label: "Instagram",
+      href: "https://instagram.com/gdg_sece",
+    },
+    {
+      platform: "linkedin",
+      label: "LinkedIn",
+      href: "https://linkedin.com/company/gdg-sece",
+    },
+    {
+      platform: "discord",
+      label: "Discord",
+      href: "https://discord.gg/JgwNRMQkU",
+    },
+  ] as SocialLink[],
   contactEmail: null as string | null,
 } as const;
 
@@ -67,6 +83,7 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
   {
     title: "Community",
     items: [
+      { label: "Core Team", href: "/team" },
       { label: "Achievements", href: "/achievements" },
       { label: "Join", href: "/join" },
     ],
