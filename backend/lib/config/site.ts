@@ -45,7 +45,7 @@ export const siteConfig = {
     {
       platform: "linkedin",
       label: "LinkedIn",
-      href: "https://linkedin.com/company/gdg-sece",
+      href: "https://www.linkedin.com/company/gdg-on-campus-sece/",
     },
     {
       platform: "discord",

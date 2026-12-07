@@ -41,7 +41,7 @@ export function SiteSettingsManager({ initialSettings }: SiteSettingsManagerProp
   // Social Links
   const defaultSocial = {
     github: "https://github.com/gdg-sece",
-    linkedin: "https://linkedin.com/company/gdg-sece",
+    linkedin: "https://www.linkedin.com/company/gdg-on-campus-sece/",
     instagram: "https://instagram.com/gdg_sece",
     youtube: "https://youtube.com/@gdg_sece",
     community_platform: "https://gdg.community.dev/gdg-on-campus-sri-eshwar-college-of-engineering-coimbatore-india/",
