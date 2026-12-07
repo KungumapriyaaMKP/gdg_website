@@ -1,9 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Calendar, Clock, MapPin } from "lucide-react";
 import { CategoryBadge, StatusBadge, formatEventDate } from "@/components/events/EventBadges";
 import { Button } from "@/components/shared/Button";
 import { Container } from "@/components/shared/Container";
+import { SafeImage } from "@/components/shared/SafeImage";
 import type { GDGEvent } from "@/types";
 
 interface FeaturedEventProps {
@@ -25,7 +25,7 @@ export function FeaturedEvent({ event }: FeaturedEventProps) {
           <div className="grid lg:grid-cols-12 items-stretch">
             {/* Visual Banner */}
             <div className="relative min-h-[280px] lg:col-span-7 lg:min-h-[440px] overflow-hidden">
-              <Image
+              <SafeImage
                 src={event.coverImage}
                 alt={event.title}
                 fill

@@ -28,6 +28,11 @@ export default function ErrorPage({
         <p className="max-w-md text-body-lg text-foreground-muted">
           We hit an unexpected issue loading this page. Try again or head back to the home page.
         </p>
+        {error.digest ? (
+          <p className="font-mono text-xs text-foreground-subtle">
+            Reference digest: {error.digest}
+          </p>
+        ) : null}
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Button onClick={reset} leftIcon={<RotateCcw className="size-4" />}>
             Try again

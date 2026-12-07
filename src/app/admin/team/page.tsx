@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Plus, User } from "lucide-react";
+import { SafeImage } from "@/components/shared/SafeImage";
 import { getAdminTeamMembers } from "@/lib/services/team";
 
 export const metadata: Metadata = {
@@ -52,7 +52,7 @@ export default async function AdminTeamPage() {
                     <td className="px-6 py-4 flex items-center gap-3">
                       <div className="relative size-8 overflow-hidden rounded-full border border-border">
                         {m.avatar_url ? (
-                          <Image src={m.avatar_url} alt={m.name} fill className="object-cover" />
+                          <SafeImage src={m.avatar_url} alt={m.name} fill className="object-cover" />
                         ) : (
                           <div className="flex size-full items-center justify-center bg-surface-elevated">
                             <User className="size-4 text-foreground-muted" />

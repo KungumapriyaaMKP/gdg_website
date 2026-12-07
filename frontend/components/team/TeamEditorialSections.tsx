@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 
+import { SafeImage } from "@/components/shared/SafeImage";
+
 import {
   FACULTY_MENTOR,
   GDG_LEADS,
@@ -293,7 +295,7 @@ function MemberCard({
       <div className="flex items-start gap-4 pt-1">
         <div className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-surface-elevated">
           {member.avatarUrl ? (
-            <Image
+            <SafeImage
               src={member.avatarUrl}
               alt={`${member.name} – ${member.role}`}
               fill

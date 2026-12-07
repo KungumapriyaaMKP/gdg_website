@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { Award, Calendar } from "lucide-react";
 import { XpLeaderboard } from "@/components/achievements/XpLeaderboard";
 import { Container } from "@/components/shared/Container";
+import { SafeImage } from "@/components/shared/SafeImage";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { getPublicAchievements } from "@/lib/services/achievements";
 import { getStudentXpLeaderboard } from "@/lib/services/leaderboard";
@@ -50,7 +50,7 @@ export default async function AchievementsPage() {
               >
                 {item.image_url ? (
                   <div className="relative aspect-video w-full overflow-hidden bg-surface-elevated">
-                    <Image
+                    <SafeImage
                       src={item.image_url}
                       alt={item.title}
                       fill

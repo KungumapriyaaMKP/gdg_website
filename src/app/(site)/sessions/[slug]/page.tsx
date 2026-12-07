@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -15,6 +14,7 @@ import {
 import { SessionRegisterButton } from "@/components/sessions/SessionRegisterButton";
 import { SessionStatusBadge } from "@/components/sessions/SessionStatusBadge";
 import { Container } from "@/components/shared/Container";
+import { SafeImage } from "@/components/shared/SafeImage";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getSessionBySlug } from "@/lib/services/sessions";
 import { formatSessionTimeIST } from "@/lib/utils/session-helpers";
@@ -75,7 +75,7 @@ export default async function SessionDetailPage({
 
         {/* Hero Visual */}
         <div className="relative aspect-[16/10] min-h-[200px] w-full overflow-hidden rounded-2xl border border-border bg-surface-elevated shadow-elevated sm:aspect-[21/9] sm:min-h-[340px]">
-          <Image
+          <SafeImage
             src={session.bannerImage}
             alt={session.title}
             fill
@@ -122,7 +122,7 @@ export default async function SessionDetailPage({
               <div className="flex items-start gap-4 rounded-xl border border-border bg-surface p-5">
                 {session.speakerPhoto ? (
                   <div className="relative size-16 shrink-0 overflow-hidden rounded-full border border-border">
-                    <Image
+                    <SafeImage
                       src={session.speakerPhoto}
                       alt={session.speakerName}
                       fill

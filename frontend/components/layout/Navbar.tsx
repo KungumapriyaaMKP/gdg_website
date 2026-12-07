@@ -14,13 +14,13 @@ import {
   Video,
   X,
 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { Logo } from "@/components/layout/Logo";
 import { Container } from "@/components/shared/Container";
+import { SafeImage } from "@/components/shared/SafeImage";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { useScrolled } from "@/hooks/use-scrolled";
 import { joinNavItem, mainNav } from "@/lib/config/site";
@@ -246,7 +246,7 @@ export function Navbar({ initialAuth }: NavbarProps) {
                 >
                   <span className="relative flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-google-blue/15 font-mono text-[0.7rem] font-bold text-google-blue">
                     {authUser.avatarUrl ? (
-                      <Image
+                      <SafeImage
                         src={authUser.avatarUrl}
                         alt={authUser.fullName}
                         fill
@@ -428,7 +428,7 @@ export function Navbar({ initialAuth }: NavbarProps) {
                     <div className="flex items-center gap-3 border-b border-border pb-3">
                       <span className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-google-blue/15 font-mono text-xs font-bold text-google-blue">
                         {authUser.avatarUrl ? (
-                          <Image
+                          <SafeImage
                             src={authUser.avatarUrl}
                             alt={authUser.fullName}
                             fill

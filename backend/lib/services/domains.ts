@@ -70,16 +70,20 @@ export async function getPublicDomainBySlug(slug: string) {
   if (!isSupabaseConfigured()) return null;
   return unstable_cache(
     async () => {
-      const supabase = createPublicClient();
-      const { data, error } = await supabase
-        .from("domains")
-        .select("*")
-        .eq("slug", slug)
-        .eq("status", "published")
-        .single();
+      try {
+        const supabase = createPublicClient();
+        const { data, error } = await supabase
+          .from("domains")
+          .select("*")
+          .eq("slug", slug)
+          .eq("status", "published")
+          .single();
 
-      if (error || !data) return null;
-      return data;
+        if (error || !data) return null;
+        return data;
+      } catch {
+        return null;
+      }
     },
     [`public-domain-${slug}`],
     { revalidate: 60, tags: ["domains"] }

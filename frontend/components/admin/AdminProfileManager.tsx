@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { SafeImage } from "@/components/shared/SafeImage";
 import {
   Check,
   KeyRound,
@@ -107,7 +107,7 @@ export function AdminProfileManager({ profile }: AdminProfileManagerProps) {
         <div className="flex items-center gap-4">
           <div className="relative size-12 overflow-hidden rounded-full border border-border bg-surface-elevated">
             {profile.avatar_url ? (
-              <Image src={profile.avatar_url} alt={profile.full_name} fill className="object-cover" />
+              <SafeImage src={profile.avatar_url} alt={profile.full_name} fill className="object-cover" />
             ) : (
               <div className="flex size-full items-center justify-center">
                 <User className="size-6 text-foreground-muted" />

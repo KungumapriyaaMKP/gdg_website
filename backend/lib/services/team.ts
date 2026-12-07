@@ -11,18 +11,23 @@ export type TeamMemberUpdate = Database["public"]["Tables"]["team_members"]["Upd
 export const getPublicTeamMembers = unstable_cache(
   async () => {
     if (!isSupabaseConfigured()) return [];
-    const supabase = createPublicClient();
-    const { data, error } = await supabase
-      .from("team_members")
-      .select("*, domain:domains(name, slug, color_accent)")
-      .eq("status", "published")
-      .order("display_order", { ascending: true });
+    try {
+      const supabase = createPublicClient();
+      const { data, error } = await supabase
+        .from("team_members")
+        .select("*, domain:domains(name, slug, color_accent)")
+        .eq("status", "published")
+        .order("display_order", { ascending: true });
 
-    if (error) {
-      console.error("Error fetching team members:", error);
+      if (error || !data) {
+        if (error) console.error("Error fetching team members:", error);
+        return [];
+      }
+      return data;
+    } catch (err) {
+      console.error("Error fetching team members:", err);
       return [];
     }
-    return data;
   },
   ["public-team-members"],
   { revalidate: 60, tags: ["team"] }

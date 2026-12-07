@@ -89,12 +89,12 @@ export function partitionEvents(events: GDGEvent[]) {
   const today = new Date().toISOString().split("T")[0] ?? "";
 
   const upcoming = events
-    .filter((e) => e.eventDate >= today)
-    .sort((a, b) => a.eventDate.localeCompare(b.eventDate));
+    .filter((e) => (e.eventDate ?? "") >= today)
+    .sort((a, b) => (a.eventDate ?? "").localeCompare(b.eventDate ?? ""));
 
   const past = events
-    .filter((e) => e.eventDate < today)
-    .sort((a, b) => b.eventDate.localeCompare(a.eventDate));
+    .filter((e) => (e.eventDate ?? "") < today)
+    .sort((a, b) => (b.eventDate ?? "").localeCompare(a.eventDate ?? ""));
 
   const featured = upcoming.find((e) => e.isFeatured) ?? upcoming[0] ?? null;
 

@@ -19,6 +19,12 @@ export function getSupabasePublicConfig(): SupabasePublicConfig | null {
   )?.trim();
 
   if (!url || !publishableKey) return null;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+  } catch {
+    return null;
+  }
   return { url, publishableKey };
 }
 

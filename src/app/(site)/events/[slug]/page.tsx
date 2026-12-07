@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -16,6 +15,7 @@ import { EventCard } from "@/components/events/EventCard";
 import { EventRegisterButton } from "@/components/events/EventRegisterButton";
 import { Button } from "@/components/shared/Button";
 import { Container } from "@/components/shared/Container";
+import { SafeImage } from "@/components/shared/SafeImage";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getEventBySlug, getPublishedEvents } from "@/lib/events/service";
 
@@ -90,7 +90,7 @@ export default async function EventDetailPage({ params, searchParams }: EventPag
 
         {/* Hero Banner Image */}
         <div className="relative aspect-[16/10] min-h-[200px] w-full overflow-hidden rounded-2xl border border-border bg-surface-elevated shadow-elevated sm:aspect-[21/9] sm:min-h-[360px]">
-          <Image
+          <SafeImage
             src={event.coverImage}
             alt={event.title}
             fill
@@ -175,7 +175,7 @@ export default async function EventDetailPage({ params, searchParams }: EventPag
                       key={idx}
                       className="relative aspect-video overflow-hidden rounded-xl border border-border bg-surface-elevated"
                     >
-                      <Image
+                      <SafeImage
                         src={photoUrl}
                         alt={`${event.title} moment ${idx + 1}`}
                         fill
