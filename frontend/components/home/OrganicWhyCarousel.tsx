@@ -1,383 +1,467 @@
 "use client";
 
-import { ArrowRight, Calendar, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  MapPin,
+} from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { formatEventDate } from "@/components/events/EventBadges";
 import { Button } from "@/components/shared/Button";
 import { Container } from "@/components/shared/Container";
-import { SectionHeading } from "@/components/shared/SectionHeading";
-import type { GDGEvent } from "@/types";
+import type { EventCategory, EventRegistrationStatus, GDGEvent, GoogleColor } from "@/types";
 
-interface OrganicEventCard {
+type CardIllustrationKind = "events" | "hackathons" | "studyjams" | "mentors";
+
+interface UpcomingCardItem {
   id: string;
   tag: string;
+  statusLabel: string;
+  statusTone: "open" | "coming_soon" | "closed" | "upcoming";
   title: string;
   description: string;
-  meta: string;
+  dateLabel: string;
+  venueLabel: string;
+  footerHint: string;
   ctaLabel: string;
   href: string;
-  tiltClass: string;
-  backSheetOneClass: string;
-  backSheetTwoClass: string;
-  dotClass: string;
-  pillClass: string;
-  illustration: "events" | "hackathons" | "studyjams" | "mentors";
+  coverImage?: string;
+  accent: GoogleColor;
+  illustration: CardIllustrationKind;
 }
 
-const DEFAULT_UPCOMING_CARDS: readonly OrganicEventCard[] = [
+const ACCENT_STYLES: Record<
+  GoogleColor,
+  {
+    topBar: string;
+    dot: string;
+    glow: string;
+    hoverBorder: string;
+    hoverTitle: string;
+  }
+> = {
+  blue: {
+    topBar: "from-google-blue via-google-blue-light to-google-blue",
+    dot: "bg-google-blue",
+    glow: "rgb(66 133 244 / 0.55)",
+    hoverBorder: "group-hover:border-google-blue/40",
+    hoverTitle: "group-hover:text-google-blue dark:group-hover:text-google-blue-light",
+  },
+  red: {
+    topBar: "from-google-red via-google-red-light to-google-red",
+    dot: "bg-google-red",
+    glow: "rgb(234 67 53 / 0.5)",
+    hoverBorder: "group-hover:border-google-red/40",
+    hoverTitle: "group-hover:text-google-red dark:group-hover:text-google-red-light",
+  },
+  yellow: {
+    topBar: "from-google-yellow-dark via-google-yellow to-google-yellow-light",
+    dot: "bg-google-yellow",
+    glow: "rgb(251 188 4 / 0.5)",
+    hoverBorder: "group-hover:border-google-yellow/45",
+    hoverTitle: "group-hover:text-google-yellow-dark dark:group-hover:text-google-yellow",
+  },
+  green: {
+    topBar: "from-google-green via-google-green-light to-google-green",
+    dot: "bg-google-green",
+    glow: "rgb(52 168 83 / 0.5)",
+    hoverBorder: "group-hover:border-google-green/40",
+    hoverTitle: "group-hover:text-google-green dark:group-hover:text-google-green-light",
+  },
+};
+
+const CATEGORY_THEME: Record<
+  EventCategory,
+  { accent: GoogleColor; illustration: CardIllustrationKind }
+> = {
+  Workshops: { accent: "blue", illustration: "events" },
+  Hackathons: { accent: "red", illustration: "hackathons" },
+  "Technical Sessions": { accent: "yellow", illustration: "mentors" },
+  "Industry Connect": { accent: "green", illustration: "mentors" },
+  "Community Meetups": { accent: "blue", illustration: "events" },
+  Competitions: { accent: "yellow", illustration: "studyjams" },
+};
+
+const STATUS_META: Record<
+  EventRegistrationStatus | "upcoming",
+  { label: string; dotClass: string; textClass: string }
+> = {
+  open: {
+    label: "Registration Open",
+    dotClass: "bg-google-green motion-safe:animate-pulse-dot",
+    textClass: "text-google-green dark:text-google-green-light",
+  },
+  coming_soon: {
+    label: "Coming Soon",
+    dotClass: "bg-google-yellow",
+    textClass: "text-google-yellow-dark dark:text-google-yellow",
+  },
+  closed: {
+    label: "Registration Closed",
+    dotClass: "bg-foreground-subtle",
+    textClass: "text-foreground-muted",
+  },
+  upcoming: {
+    label: "Upcoming",
+    dotClass: "bg-google-blue",
+    textClass: "text-google-blue dark:text-google-blue-light",
+  },
+};
+
+const DEFAULT_UPCOMING_CARDS: readonly UpcomingCardItem[] = [
   {
     id: "community-events",
-    tag: "Workshop",
-    title: "Community Events",
+    tag: "Workshops",
+    statusLabel: "Upcoming Series",
+    statusTone: "upcoming",
+    title: "Developer Workshops & Showcases",
     description:
-      "Campus-wide developer meetups, DevFest-inspired showcases, and collaborative build days.",
-    meta: "SECE Campus · Open to All",
-    ctaLabel: "View Event",
+      "Campus-wide developer meetups, DevFest-inspired showcases, and hands-on engineering build days.",
+    dateLabel: "Monthly · On Campus",
+    venueLabel: "Sri Eshwar College of Engineering",
+    footerHint: "Open to all years",
+    ctaLabel: "Explore events",
     href: "/events",
-    tiltClass: "-rotate-2",
-    backSheetOneClass: "bg-[#1a73e8] rotate-[3.5deg]",
-    backSheetTwoClass: "bg-[#8ab4f8] -rotate-[4.5deg]",
-    dotClass: "bg-google-blue",
-    pillClass:
-      "bg-google-blue/12 text-google-blue hover:bg-google-blue/20 dark:bg-google-blue/20 dark:text-google-blue-light",
+    accent: "blue",
     illustration: "events",
   },
   {
     id: "hackathons",
-    tag: "Hackathon",
-    title: "Hackathons",
+    tag: "Hackathons",
+    statusLabel: "Coming Soon",
+    statusTone: "coming_soon",
+    title: "24-Hour Product Sprints & Solution Challenge",
     description:
-      "Compete in 24-hour product sprints, national hackathons, and the annual Google Solution Challenge.",
-    meta: "Team Sprint · Building",
-    ctaLabel: "View Event",
+      "Collaborate in cross-functional teams to architect, prototype, and ship real-world products.",
+    dateLabel: "Seasonal · Team Sprint",
+    venueLabel: "SECE Innovation Center",
+    footerHint: "Team collaboration",
+    ctaLabel: "Explore hackathons",
     href: "/events",
-    tiltClass: "rotate-[0.5deg]",
-    backSheetOneClass: "bg-[#e37400] -rotate-[2.5deg]",
-    backSheetTwoClass: "bg-[#fdd663] rotate-[3deg]",
-    dotClass: "bg-google-yellow",
-    pillClass:
-      "bg-google-yellow/18 text-google-yellow-dark hover:bg-google-yellow/28 dark:text-google-yellow",
+    accent: "red",
     illustration: "hackathons",
   },
   {
     id: "mentors-talks",
-    tag: "Live Session",
-    title: "Mentors & Tech Talks",
+    tag: "Technical Sessions",
+    statusLabel: "Live Sessions",
+    statusTone: "open",
+    title: "GDE Mentors & Architecture Talks",
     description:
-      "Live interactive sessions with Google Developer Experts, alumni engineers, and domain leads.",
-    meta: "Virtual / Hybrid · Q&A",
-    ctaLabel: "View Session",
+      "Interactive deep dives with Google Developer Experts, alumni engineers, and domain leads.",
+    dateLabel: "Bi-weekly · Live Q&A",
+    venueLabel: "Google Meet · Hybrid",
+    footerHint: "Expert-led",
+    ctaLabel: "View sessions",
     href: "/sessions",
-    tiltClass: "rotate-2",
-    backSheetOneClass: "bg-[#188038] -rotate-[3.5deg]",
-    backSheetTwoClass: "bg-[#81c995] rotate-[4.5deg]",
-    dotClass: "bg-google-green",
-    pillClass:
-      "bg-google-green/12 text-google-green hover:bg-google-green/20 dark:bg-google-green/20 dark:text-google-green-light",
+    accent: "green",
     illustration: "mentors",
   },
   {
     id: "study-jams",
-    tag: "Study Jam",
-    title: "Cloud & AI Study Jams",
+    tag: "Study Jams",
+    statusLabel: "Upcoming Labs",
+    statusTone: "upcoming",
+    title: "Cloud, Gemini AI & Firebase Study Jams",
     description:
-      "Guided hands-on codelabs across Google Cloud, Gemini AI, Flutter, Android, and Firebase.",
-    meta: "Hands-on Labs · Badges",
-    ctaLabel: "View Event",
+      "Structured hands-on codelabs across Google Cloud, Gemini APIs, Flutter, Android, and Firebase.",
+    dateLabel: "Cohort Track · Guided",
+    venueLabel: "SECE Computing Labs",
+    footerHint: "Skill badges",
+    ctaLabel: "Browse labs",
     href: "/events",
-    tiltClass: "-rotate-1.5",
-    backSheetOneClass: "bg-[#c5221f] rotate-[3deg]",
-    backSheetTwoClass: "bg-[#f28b82] -rotate-[4deg]",
-    dotClass: "bg-google-red",
-    pillClass:
-      "bg-google-red/12 text-google-red hover:bg-google-red/20 dark:bg-google-red/20 dark:text-google-red-light",
+    accent: "yellow",
     illustration: "studyjams",
   },
 ] as const;
 
-const CARD_THEMES = [
-  {
-    tiltClass: "-rotate-2",
-    backSheetOneClass: "bg-[#1a73e8] rotate-[3.5deg]",
-    backSheetTwoClass: "bg-[#8ab4f8] -rotate-[4.5deg]",
-    dotClass: "bg-google-blue",
-    pillClass:
-      "bg-google-blue/12 text-google-blue hover:bg-google-blue/20 dark:bg-google-blue/20 dark:text-google-blue-light",
-    illustration: "events" as const,
-  },
-  {
-    tiltClass: "rotate-[0.5deg]",
-    backSheetOneClass: "bg-[#e37400] -rotate-[2.5deg]",
-    backSheetTwoClass: "bg-[#fdd663] rotate-[3deg]",
-    dotClass: "bg-google-yellow",
-    pillClass:
-      "bg-google-yellow/18 text-google-yellow-dark hover:bg-google-yellow/28 dark:text-google-yellow",
-    illustration: "hackathons" as const,
-  },
-  {
-    tiltClass: "rotate-2",
-    backSheetOneClass: "bg-[#188038] -rotate-[3.5deg]",
-    backSheetTwoClass: "bg-[#81c995] rotate-[4.5deg]",
-    dotClass: "bg-google-green",
-    pillClass:
-      "bg-google-green/12 text-google-green hover:bg-google-green/20 dark:bg-google-green/20 dark:text-google-green-light",
-    illustration: "mentors" as const,
-  },
-  {
-    tiltClass: "-rotate-1.5",
-    backSheetOneClass: "bg-[#c5221f] rotate-[3deg]",
-    backSheetTwoClass: "bg-[#f28b82] -rotate-[4deg]",
-    dotClass: "bg-google-red",
-    pillClass:
-      "bg-google-red/12 text-google-red hover:bg-google-red/20 dark:bg-google-red/20 dark:text-google-red-light",
-    illustration: "studyjams" as const,
-  },
-];
-
-function CardIllustration({ kind }: { kind: OrganicEventCard["illustration"] }) {
-  if (kind === "events") {
-    return (
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 260 155"
-        fill="none"
-        className="h-full w-full"
-      >
-        <rect
-          x="52"
-          y="16"
-          width="156"
-          height="84"
-          rx="10"
-          className="fill-surface stroke-foreground/75"
-          strokeWidth="2.5"
-        />
-        <rect
-          x="104"
-          y="36"
-          width="18"
-          height="7"
-          rx="3.5"
-          fill="#4285F4"
-          transform="rotate(-35 113 39)"
-        />
-        <rect
-          x="104"
-          y="46"
-          width="18"
-          height="7"
-          rx="3.5"
-          fill="#EA4335"
-          transform="rotate(35 113 49)"
-        />
-        <rect
-          x="138"
-          y="36"
-          width="18"
-          height="7"
-          rx="3.5"
-          fill="#FBBC04"
-          transform="rotate(35 147 39)"
-        />
-        <rect
-          x="138"
-          y="46"
-          width="18"
-          height="7"
-          rx="3.5"
-          fill="#34A853"
-          transform="rotate(-35 147 49)"
-        />
-        <line
-          x1="88"
-          y1="74"
-          x2="172"
-          y2="74"
-          className="stroke-foreground/30"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-        <circle cx="62" cy="116" r="11" fill="#4285F4" />
-        <path
-          d="M44 146c0-11 8-18 18-18s18 7 18 18"
-          fill="#4285F4"
-          opacity="0.9"
-        />
-        <circle cx="104" cy="112" r="12" fill="#FBBC04" />
-        <path
-          d="M84 146c0-12 9-20 20-20s20 8 20 20"
-          fill="#FBBC04"
-          opacity="0.95"
-        />
-        <circle cx="152" cy="114" r="11.5" fill="#EA4335" />
-        <path
-          d="M133 146c0-11 8.5-19 19-19s19 8 19 19"
-          fill="#EA4335"
-          opacity="0.9"
-        />
-        <circle cx="198" cy="115" r="11" fill="#34A853" />
-        <path
-          d="M180 146c0-11 8-18 18-18s18 7 18 18"
-          fill="#34A853"
-          opacity="0.95"
-        />
-      </svg>
-    );
-  }
-
-  if (kind === "hackathons") {
-    return (
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 260 155"
-        fill="none"
-        className="h-full w-full"
-      >
-        <path
-          d="M130 12v10M106 18l5 8M154 18l-5 8M88 32l8 5M172 32l-8 5"
-          stroke="#FBBC04"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-        <circle cx="72" cy="68" r="14" fill="#34A853" />
-        <path
-          d="M48 124c0-17 11-28 24-28s24 11 24 28"
-          fill="#34A853"
-          opacity="0.92"
-        />
-        <circle cx="188" cy="68" r="14" fill="#EA4335" />
-        <path
-          d="M164 124c0-17 11-28 24-28s24 11 24 28"
-          fill="#EA4335"
-          opacity="0.92"
-        />
-        <circle cx="130" cy="54" r="16" fill="#4285F4" />
-        <path
-          d="M98 118c0-20 14-32 32-32s32 12 32 32"
-          fill="#4285F4"
-        />
-        <rect
-          x="84"
-          y="102"
-          width="92"
-          height="42"
-          rx="8"
-          className="fill-surface stroke-foreground/75"
-          strokeWidth="2.5"
-        />
-        <circle cx="130" cy="123" r="6" fill="#FBBC04" />
-      </svg>
-    );
-  }
-
-  if (kind === "mentors") {
-    return (
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 260 155"
-        fill="none"
-        className="h-full w-full"
-      >
-        <rect
-          x="104"
-          y="18"
-          width="54"
-          height="32"
-          rx="10"
-          fill="#34A853"
-        />
-        <path d="M124 50l-8 10 18-10" fill="#34A853" />
-        <path
-          d="M122 30l-6 4 6 4M140 30l6 4-6 4M133 28l-4 12"
-          stroke="#ffffff"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="84" cy="66" r="15" fill="#FBBC04" />
-        <path
-          d="M54 142c0-22 13-36 30-36s30 14 30 36"
-          fill="#FBBC04"
-          opacity="0.95"
-        />
-        <circle cx="176" cy="66" r="15" fill="#4285F4" />
-        <path
-          d="M146 142c0-22 13-36 30-36s30 14 30 36"
-          fill="#4285F4"
-          opacity="0.95"
-        />
-        <rect
-          x="110"
-          y="108"
-          width="40"
-          height="14"
-          rx="7"
-          className="fill-surface stroke-foreground/70"
-          strokeWidth="2"
-        />
-      </svg>
-    );
-  }
+function ArchitecturalGraphic({
+  kind,
+  accent,
+}: {
+  kind: CardIllustrationKind;
+  accent: GoogleColor;
+}) {
+  const palette = {
+    blue: { primary: "#4285F4" },
+    red: { primary: "#EA4335" },
+    yellow: { primary: "#FBBC04" },
+    green: { primary: "#34A853" },
+  }[accent];
 
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 260 155"
-      fill="none"
-      className="h-full w-full"
-    >
-      <circle
-        cx="130"
-        cy="78"
-        r="46"
-        className="stroke-foreground/25"
-        strokeWidth="2"
-        strokeDasharray="6 6"
+    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-surface-elevated">
+      {/* Subtle blueprint grid */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-45 dark:opacity-30"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
+        }}
       />
-      <circle cx="130" cy="78" r="24" fill="#EA4335" />
-      <path
-        d="M121 78h18M130 69v18"
-        stroke="#ffffff"
-        strokeWidth="2.6"
-        strokeLinecap="round"
+
+      {/* Ambient radial light */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-25 dark:opacity-30"
+        style={{
+          background: `radial-gradient(circle at 75% 25%, ${palette.primary}, transparent 62%)`,
+        }}
       />
-      <circle cx="84" cy="52" r="11" fill="#4285F4" />
-      <circle cx="178" cy="54" r="11" fill="#FBBC04" />
-      <circle cx="88" cy="112" r="11" fill="#34A853" />
-      <circle cx="176" cy="110" r="11" fill="#4285F4" />
-    </svg>
+
+      {kind === "events" && (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 320 180"
+          fill="none"
+          className="relative h-full w-full transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]"
+        >
+          <rect
+            x="44"
+            y="26"
+            width="232"
+            height="128"
+            rx="14"
+            className="fill-surface/95 stroke-border-strong"
+            strokeWidth="1.5"
+          />
+          <line
+            x1="44"
+            y1="52"
+            x2="276"
+            y2="52"
+            className="stroke-border"
+            strokeWidth="1.2"
+          />
+          <circle cx="62" cy="39" r="3" fill="#EA4335" />
+          <circle cx="74" cy="39" r="3" fill="#FBBC04" />
+          <circle cx="86" cy="39" r="3" fill="#34A853" />
+          <path
+            d="M126 92l-18 12 18 12"
+            stroke="#4285F4"
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M194 92l18 12-18 12"
+            stroke="#34A853"
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M168 82l-16 44"
+            stroke="#FBBC04"
+            strokeWidth="5"
+            strokeLinecap="round"
+          />
+          <rect
+            x="212"
+            y="34"
+            width="48"
+            height="10"
+            rx="5"
+            className="fill-surface-elevated stroke-border"
+          />
+        </svg>
+      )}
+
+      {kind === "hackathons" && (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 320 180"
+          fill="none"
+          className="relative h-full w-full transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]"
+        >
+          <path
+            d="M72 124L132 64L194 108L248 56"
+            className="stroke-border-strong"
+            strokeWidth="2"
+            strokeDasharray="4 4"
+          />
+          <rect
+            x="52"
+            y="102"
+            width="44"
+            height="44"
+            rx="10"
+            className="fill-surface stroke-border-strong"
+            strokeWidth="1.5"
+          />
+          <circle cx="74" cy="124" r="7" fill="#4285F4" />
+
+          <rect
+            x="110"
+            y="42"
+            width="44"
+            height="44"
+            rx="10"
+            className="fill-surface stroke-border-strong"
+            strokeWidth="1.5"
+          />
+          <circle cx="132" cy="64" r="7" fill="#EA4335" />
+
+          <rect
+            x="172"
+            y="86"
+            width="44"
+            height="44"
+            rx="10"
+            className="fill-surface stroke-border-strong"
+            strokeWidth="1.5"
+          />
+          <circle cx="194" cy="108" r="7" fill="#FBBC04" />
+
+          <rect
+            x="226"
+            y="34"
+            width="44"
+            height="44"
+            rx="10"
+            className="fill-surface stroke-border-strong"
+            strokeWidth="1.5"
+          />
+          <circle cx="248" cy="56" r="7" fill="#34A853" />
+        </svg>
+      )}
+
+      {kind === "mentors" && (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 320 180"
+          fill="none"
+          className="relative h-full w-full transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]"
+        >
+          <rect
+            x="48"
+            y="34"
+            width="148"
+            height="112"
+            rx="12"
+            className="fill-surface stroke-border-strong"
+            strokeWidth="1.5"
+          />
+          <circle cx="76" cy="64" r="12" fill="#34A853" fillOpacity="0.18" />
+          <circle cx="76" cy="64" r="5" fill="#34A853" />
+          <rect x="98" y="57" width="76" height="6" rx="3" className="fill-foreground/75" />
+          <rect x="98" y="69" width="52" height="5" rx="2.5" className="fill-foreground-subtle/60" />
+
+          <rect x="66" y="96" width="112" height="32" rx="8" className="fill-surface-elevated stroke-border" />
+          <rect x="78" y="108" width="12" height="8" rx="4" fill="#4285F4" />
+          <rect x="96" y="108" width="68" height="8" rx="4" className="fill-border-strong" />
+
+          <rect
+            x="208"
+            y="50"
+            width="64"
+            height="80"
+            rx="12"
+            className="fill-surface stroke-border-strong"
+            strokeWidth="1.5"
+          />
+          <rect x="224" y="94" width="6" height="20" rx="3" fill="#4285F4" />
+          <rect x="236" y="78" width="6" height="36" rx="3" fill="#34A853" />
+          <rect x="248" y="86" width="6" height="28" rx="3" fill="#FBBC04" />
+        </svg>
+      )}
+
+      {kind === "studyjams" && (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 320 180"
+          fill="none"
+          className="relative h-full w-full transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]"
+        >
+          <circle
+            cx="160"
+            cy="90"
+            r="58"
+            className="stroke-border-strong"
+            strokeWidth="1.5"
+            strokeDasharray="5 5"
+          />
+          <circle
+            cx="160"
+            cy="90"
+            r="38"
+            className="fill-surface stroke-border-strong"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M148 90h24M160 78v24"
+            stroke="#FBBC04"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+          <circle cx="160" cy="32" r="9" className="fill-surface stroke-border-strong" strokeWidth="1.5" />
+          <circle cx="160" cy="32" r="4" fill="#4285F4" />
+          <circle cx="218" cy="90" r="9" className="fill-surface stroke-border-strong" strokeWidth="1.5" />
+          <circle cx="218" cy="90" r="4" fill="#34A853" />
+          <circle cx="160" cy="148" r="9" className="fill-surface stroke-border-strong" strokeWidth="1.5" />
+          <circle cx="160" cy="148" r="4" fill="#EA4335" />
+          <circle cx="102" cy="90" r="9" className="fill-surface stroke-border-strong" strokeWidth="1.5" />
+          <circle cx="102" cy="90" r="4" fill="#FBBC04" />
+        </svg>
+      )}
+    </div>
   );
 }
 
+function mapEventToCard(evt: GDGEvent): UpcomingCardItem {
+  const theme = CATEGORY_THEME[evt.category] ?? CATEGORY_THEME.Workshops;
+  const normalizedTone: UpcomingCardItem["statusTone"] =
+    evt.registrationStatus in STATUS_META ? evt.registrationStatus : "upcoming";
+  const statusMeta = STATUS_META[normalizedTone];
+
+  return {
+    id: evt.id,
+    tag: evt.category || "Event",
+    statusLabel: statusMeta.label,
+    statusTone: normalizedTone,
+    title: evt.title,
+    description: evt.description,
+    dateLabel: evt.startTime
+      ? `${formatEventDate(evt.eventDate)} · ${evt.startTime}`
+      : formatEventDate(evt.eventDate),
+    venueLabel: evt.venue || "SECE Campus",
+    footerHint:
+      evt.tags && evt.tags.length > 0
+        ? evt.tags.slice(0, 2).join(" · ")
+        : normalizedTone === "open"
+          ? "Seats available"
+          : "Event details",
+    ctaLabel: normalizedTone === "open" ? "Register" : "View details",
+    href: `/events/${evt.slug}`,
+    coverImage: evt.coverImage || undefined,
+    accent: theme.accent,
+    illustration: theme.illustration,
+  };
+}
+
 /**
- * Scrollable organic stacked-card carousel showcasing Upcoming Events,
- * with a clean card finish and a "Show more" link to /events.
+ * Editorial horizontal scroll-snap carousel showcasing Upcoming Events,
+ * with precision-aligned cards, structured logistics, and full keyboard/a11y support.
  */
 export function OrganicWhyCarousel({
   upcomingEvents = [],
 }: {
   upcomingEvents?: GDGEvent[];
 }) {
-  const cards: readonly OrganicEventCard[] =
+  const cards: readonly UpcomingCardItem[] =
     upcomingEvents.length > 0
-      ? upcomingEvents.slice(0, 6).map((evt, index) => {
-          const theme = CARD_THEMES[index % CARD_THEMES.length]!;
-          return {
-            id: evt.id,
-            tag: evt.category,
-            title: evt.title,
-            description: evt.description,
-            meta: `${evt.eventDate} · ${evt.venue}`,
-            ctaLabel: "View Event",
-            href: `/events/${evt.slug}`,
-            ...theme,
-          };
-        })
+      ? upcomingEvents.slice(0, 6).map(mapEventToCard)
       : DEFAULT_UPCOMING_CARDS;
 
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const slideRefs = useRef<(HTMLElement | null)[]>([]);
+  const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [announcement, setAnnouncement] = useState("");
   const pendingTargetRef = useRef<number | null>(null);
@@ -386,20 +470,27 @@ export function OrganicWhyCarousel({
   const getNearestIndex = useCallback(() => {
     const track = trackRef.current;
     if (!track) return 0;
-    const center = track.scrollLeft + track.clientWidth / 2;
+
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    if (maxScroll <= 2 || track.scrollLeft <= 2) return 0;
+    if (track.scrollLeft >= maxScroll - 2) return cards.length - 1;
+
+    const padLeft = Number.parseFloat(getComputedStyle(track).paddingLeft) || 0;
     let bestIdx = 0;
     let bestDist = Number.POSITIVE_INFINITY;
+
     slideRefs.current.forEach((el, idx) => {
       if (!el) return;
-      const elCenter = el.offsetLeft + el.offsetWidth / 2;
-      const dist = Math.abs(elCenter - center);
+      const targetLeft = Math.min(maxScroll, Math.max(0, el.offsetLeft - padLeft));
+      const dist = Math.abs(targetLeft - track.scrollLeft);
       if (dist < bestDist) {
         bestDist = dist;
         bestIdx = idx;
       }
     });
+
     return bestIdx;
-  }, []);
+  }, [cards.length]);
 
   const scrollToSlide = useCallback((index: number) => {
     const track = trackRef.current;
@@ -409,11 +500,12 @@ export function OrganicWhyCarousel({
     pendingTargetRef.current = index;
     setActiveIndex(index);
 
-    const delta =
-      target.offsetLeft +
-      target.offsetWidth / 2 -
-      (track.scrollLeft + track.clientWidth / 2);
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    const padLeft = Number.parseFloat(getComputedStyle(track).paddingLeft) || 0;
+    const targetLeft = Math.min(maxScroll, Math.max(0, target.offsetLeft - padLeft));
+    const delta = targetLeft - track.scrollLeft;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
     track.scrollBy({
       left: delta,
       behavior: reduced ? "auto" : "smooth",
@@ -481,19 +573,26 @@ export function OrganicWhyCarousel({
       className="relative border-t border-border bg-background py-section"
     >
       <Container className="flex flex-col gap-10">
-        <SectionHeading
-          align="center"
-          eyebrow="Upcoming Events"
-          title="What’s coming up at GDG SECE"
-          description="Join our upcoming workshops, hackathons, cloud study jams, and mentor-led technical sessions."
-          accent="blue"
-        />
+        {/* Editorial Header & Carousel Controls */}
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex max-w-2xl flex-col gap-2.5">
+            <p className="inline-flex items-center gap-2 font-mono text-eyebrow uppercase text-google-blue">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-google-blue" />
+              <span>Upcoming Events</span>
+            </p>
+            <h2 className="font-display text-display-md font-semibold tracking-tight text-foreground">
+              What’s coming up at GDG SECE
+            </h2>
+            <p className="text-sm leading-relaxed text-foreground-muted sm:text-base">
+              Hands-on workshops, 24-hour hackathons, cloud study jams, and mentor-led
+              technical sessions.
+            </p>
+          </div>
 
-        <div className="flex flex-col gap-6">
-          {/* Controls bar */}
-          <div className="flex items-center justify-between gap-4">
-            <span className="font-mono text-xs text-foreground-subtle">
-              Scroll or swipe events · 0{activeIndex + 1} / 0{cards.length}
+          <div className="flex items-center justify-between gap-4 sm:justify-end">
+            <span className="font-mono text-xs tabular-nums text-foreground-subtle">
+              {String(activeIndex + 1).padStart(2, "0")} /{" "}
+              {String(cards.length).padStart(2, "0")}
             </span>
 
             <div className="flex items-center gap-2">
@@ -501,7 +600,7 @@ export function OrganicWhyCarousel({
                 type="button"
                 onClick={handlePrev}
                 aria-label="Previous upcoming event"
-                className="inline-flex size-10 touch-manipulation items-center justify-center rounded-full border border-border bg-surface text-foreground shadow-xs transition-colors hover:border-border-strong hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="inline-flex size-10 touch-manipulation items-center justify-center rounded-full border border-border bg-surface text-foreground shadow-xs transition-[background-color,border-color,transform] duration-150 hover:border-border-strong hover:bg-surface-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <ChevronLeft className="size-4" aria-hidden="true" />
               </button>
@@ -509,100 +608,166 @@ export function OrganicWhyCarousel({
                 type="button"
                 onClick={handleNext}
                 aria-label="Next upcoming event"
-                className="inline-flex size-10 touch-manipulation items-center justify-center rounded-full border border-border bg-surface text-foreground shadow-xs transition-colors hover:border-border-strong hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="inline-flex size-10 touch-manipulation items-center justify-center rounded-full border border-border bg-surface text-foreground shadow-xs transition-[background-color,border-color,transform] duration-150 hover:border-border-strong hover:bg-surface-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <ChevronRight className="size-4" aria-hidden="true" />
               </button>
             </div>
           </div>
+        </div>
 
-          {/* Horizontal Scroll-Snap Organic Cards Track */}
+        {/* Horizontal Scroll-Snap Track */}
+        <div className="flex flex-col gap-6">
           <div
             ref={trackRef}
             tabIndex={0}
             role="group"
             aria-label="Upcoming event cards"
-            className="flex snap-x snap-mandatory gap-7 overflow-x-auto overscroll-x-contain px-3 pt-5 pb-9 touch-manipulation [scrollbar-width:none] [&::-webkit-scrollbar]:hidden motion-safe:scroll-smooth sm:gap-9 sm:px-5"
+            className="relative -mx-1 flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain px-1 pt-2 pb-5 touch-manipulation [scrollbar-width:none] [&::-webkit-scrollbar]:hidden motion-safe:scroll-smooth focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring lg:gap-6"
           >
-            {cards.map((card, index) => (
-              <article
-                key={card.id}
-                ref={(el) => {
-                  slideRefs.current[index] = el;
-                }}
-                role="group"
-                aria-roledescription="slide"
-                aria-label={`${index + 1} of ${cards.length}`}
-                className="group relative flex-none basis-[84%] snap-center py-4 sm:basis-[56%] md:basis-[44%] lg:basis-[31.5%]"
-              >
+            {cards.map((card, index) => {
+              const accent = ACCENT_STYLES[card.accent] ?? ACCENT_STYLES.blue;
+              const statusMeta = STATUS_META[card.statusTone] ?? STATUS_META.upcoming;
+
+              return (
                 <div
-                  className={`relative h-full transition-transform duration-300 ease-out group-hover:rotate-0 group-hover:-translate-y-2 ${card.tiltClass}`}
+                  key={card.id}
+                  ref={(el) => {
+                    slideRefs.current[index] = el;
+                  }}
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`${index + 1} of ${cards.length}`}
+                  className="flex-none basis-[86%] snap-start sm:basis-[56%] md:basis-[46%] lg:basis-[calc((100%-3rem)/3)]"
                 >
-                  {/* Crisp solid layered backing sheets */}
-                  <div
-                    aria-hidden="true"
-                    className={`absolute inset-0 rounded-2xl border border-black/15 shadow-md transition-transform duration-300 dark:border-white/20 ${card.backSheetTwoClass}`}
-                  />
-                  <div
-                    aria-hidden="true"
-                    className={`absolute inset-0 rounded-2xl border border-black/15 shadow-md transition-transform duration-300 dark:border-white/20 ${card.backSheetOneClass}`}
-                  />
+                  <Link
+                    href={card.href}
+                    className="group block h-full rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                  >
+                    <article
+                      className={`relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-soft transition-[transform,border-color,box-shadow] duration-300 ease-standard motion-safe:group-hover:-translate-y-1 group-hover:shadow-elevated ${accent.hoverBorder}`}
+                    >
+                      {/* Top Google accent hairline */}
+                      <div
+                        aria-hidden="true"
+                        className={`h-[3px] w-full bg-gradient-to-r opacity-90 ${accent.topBar}`}
+                      />
 
-                  {/* Crisp Foreground Card */}
-                  <div className="relative flex h-full flex-col justify-between gap-4 rounded-2xl border border-border-strong bg-surface p-5 shadow-[0_16px_36px_-12px_rgba(0,0,0,0.4)] sm:p-6">
-                    <div className="flex flex-col gap-4">
-                      {/* Card Status Row */}
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-elevated px-2.5 py-0.5 font-mono text-[0.65rem] font-semibold uppercase tracking-wider text-foreground-muted">
-                          <span
-                            aria-hidden="true"
-                            className={`size-1.5 rounded-full ${card.dotClass}`}
+                      {/* Subtle ambient hover glow */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -top-24 -right-24 size-52 rounded-full opacity-0 transition-opacity duration-500 group-hover:opacity-20"
+                        style={{
+                          background: `radial-gradient(circle, ${accent.glow}, transparent 70%)`,
+                        }}
+                      />
+
+                      {/* Visual Media Header */}
+                      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-border/80 bg-surface-elevated">
+                        {card.coverImage ? (
+                          <>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={card.coverImage}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              className="h-full w-full object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]"
+                            />
+                            <div
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-black/5 to-transparent"
+                            />
+                          </>
+                        ) : (
+                          <ArchitecturalGraphic
+                            kind={card.illustration}
+                            accent={card.accent}
                           />
-                          <span>{card.tag}</span>
-                        </span>
-                        <span className="inline-flex items-center gap-1 font-mono text-[0.65rem] text-foreground-subtle">
-                          <Calendar className="size-3" aria-hidden="true" />
-                          <span>Upcoming</span>
-                        </span>
+                        )}
+
+                        {/* Category & Status Overlay Badges */}
+                        <div className="absolute inset-x-3.5 top-3.5 flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-surface/90 px-2.5 py-1 font-mono text-[0.65rem] font-semibold uppercase tracking-wider text-foreground backdrop-blur-md">
+                            <span
+                              aria-hidden="true"
+                              className={`size-1.5 rounded-full ${accent.dot}`}
+                            />
+                            <span>{card.tag}</span>
+                          </span>
+
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-surface/90 px-2.5 py-1 font-mono text-[0.65rem] font-medium backdrop-blur-md ${statusMeta.textClass}`}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={`size-1.5 rounded-full ${statusMeta.dotClass}`}
+                            />
+                            <span>{card.statusLabel}</span>
+                          </span>
+                        </div>
                       </div>
 
-                      {/* Crisp Framed Illustration */}
-                      <div className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-border bg-surface-elevated/90 p-2.5">
-                        <CardIllustration kind={card.illustration} />
+                      {/* Card Body */}
+                      <div className="relative flex flex-1 flex-col justify-between p-5 sm:p-6">
+                        <div>
+                          <h3
+                            className={`line-clamp-2 font-display text-lg font-semibold tracking-tight text-foreground transition-colors duration-200 sm:text-xl ${accent.hoverTitle}`}
+                          >
+                            {card.title}
+                          </h3>
+                          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-foreground-muted">
+                            {card.description}
+                          </p>
+                        </div>
+
+                        <div className="mt-5 flex flex-col gap-4">
+                          {/* Structured Event Logistics */}
+                          <div className="flex flex-col gap-1.5 border-t border-border/70 pt-3.5 text-xs text-foreground-muted">
+                            <div className="flex items-center gap-2">
+                              <Calendar
+                                className="size-3.5 shrink-0 text-google-blue"
+                                aria-hidden="true"
+                              />
+                              <span className="truncate font-medium text-foreground/90">
+                                {card.dateLabel}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <MapPin
+                                className="size-3.5 shrink-0 text-foreground-subtle"
+                                aria-hidden="true"
+                              />
+                              <span className="truncate">{card.venueLabel}</span>
+                            </div>
+                          </div>
+
+                          {/* Card Footer Strip */}
+                          <div className="flex items-center justify-between gap-3 border-t border-border/70 pt-3.5">
+                            <span className="truncate font-mono text-[0.68rem] text-foreground-subtle">
+                              {card.footerHint}
+                            </span>
+
+                            <span
+                              className={`inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-foreground transition-colors ${accent.hoverTitle}`}
+                            >
+                              <span>{card.ctaLabel}</span>
+                              <ArrowUpRight
+                                className="size-4 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+                                aria-hidden="true"
+                              />
+                            </span>
+                          </div>
+                        </div>
                       </div>
-
-                      {/* Title & Description */}
-                      <div>
-                        <h3 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-                          {card.title}
-                        </h3>
-                        <p className="mt-2 line-clamp-3 min-h-[3.75rem] text-sm leading-relaxed text-foreground-muted">
-                          {card.description}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Clean Footer Action Strip */}
-                    <div className="flex items-center justify-between gap-3 border-t border-border/80 pt-3.5">
-                      <span className="truncate font-mono text-[0.68rem] text-foreground-subtle">
-                        {card.meta}
-                      </span>
-
-                      <Link
-                        href={card.href}
-                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-xs font-semibold transition-colors ${card.pillClass}`}
-                      >
-                        <span>{card.ctaLabel}</span>
-                        <ArrowRight className="size-3.5" aria-hidden="true" />
-                      </Link>
-                    </div>
-                  </div>
+                    </article>
+                  </Link>
                 </div>
-              </article>
-            ))}
+              );
+            })}
           </div>
 
-          {/* Marker Dots */}
+          {/* Marker Dots (>=24px target size) */}
           <nav
             aria-label="Choose an upcoming event card"
             className="flex items-center justify-center gap-1"
@@ -619,11 +784,10 @@ export function OrganicWhyCarousel({
                   className="group inline-flex min-h-7 min-w-7 touch-manipulation items-center justify-center p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <span
-                    className={`block h-2 rounded-full transition-all duration-300 ${
-                      isCurrent
-                        ? "w-6 bg-google-blue"
-                        : "w-2 bg-border-strong group-hover:bg-foreground-subtle"
-                    }`}
+                    className={`block h-2 rounded-full transition-all duration-300 ${isCurrent
+                      ? "w-7 bg-google-blue"
+                      : "w-2 bg-border-strong group-hover:bg-foreground-subtle"
+                      }`}
                   />
                 </button>
               );
@@ -631,7 +795,7 @@ export function OrganicWhyCarousel({
           </nav>
 
           {/* Show More CTA */}
-          <div className="flex justify-center pt-2">
+          <div className="flex justify-center pt-1">
             <Button
               href="/events"
               variant="outline"
@@ -639,7 +803,7 @@ export function OrganicWhyCarousel({
               className="border-border bg-surface text-foreground shadow-soft hover:border-google-blue/40 hover:bg-surface-elevated"
               rightIcon={<ArrowRight className="size-4" />}
             >
-              Show more
+              Explore all events
             </Button>
           </div>
 
