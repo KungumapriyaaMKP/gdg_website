@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/lib/auth/session";
 import { isValidSeceStudentEmail } from "@/lib/auth/validation";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -16,6 +17,13 @@ export async function getEventRegistrationUrlAction(eventId: string): Promise<{
   recorded?: boolean;
   error?: string;
 }> {
+  if (!isSupabaseConfigured()) {
+    return {
+      success: false,
+      error: "Event registration is temporarily unavailable because the backend is not configured.",
+    };
+  }
+
   const auth = await getAuthContext();
   if (!auth.user || !auth.profile) {
     return {

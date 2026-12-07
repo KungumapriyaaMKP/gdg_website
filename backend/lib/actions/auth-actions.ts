@@ -8,6 +8,7 @@ import {
   sanitizeRedirectPath,
 } from "@/lib/auth/validation";
 import { createClient as createSupabaseAdminClient } from "@supabase/supabase-js";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
 export interface RegisterStudentInput {
@@ -78,90 +79,112 @@ export async function registerStudentAction(
     return { success: false, error: "Please select a valid academic year (1–4)." };
   }
 
-  const hdrs = await headers();
-  const origin =
-    hdrs.get("origin") ??
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    "http://localhost:3000";
+  if (!isSupabaseConfigured()) {
+    return {
+      success: false,
+      error:
+        "Registration is temporarily unavailable because the authentication backend is not configured.",
+    };
+  }
 
-  const safeNext = sanitizeRedirectPath(input.nextPath, "/dashboard");
-  const emailRedirectTo = `${origin}/auth/callback?next=${encodeURIComponent(safeNext)}`;
+  try {
+    const hdrs = await headers();
+    const origin =
+      hdrs.get("origin") ??
+      process.env.NEXT_PUBLIC_SITE_URL ??
+      "http://localhost:3000";
 
-  const supabase = await createClient();
+    const safeNext = sanitizeRedirectPath(input.nextPath, "/dashboard");
+    const emailRedirectTo = `${origin}/auth/callback?next=${encodeURIComponent(safeNext)}`;
 
-  const userMetadata = {
-    full_name: fullName,
-    department,
-    academic_year: academicYear,
-    areas_of_interest: Array.isArray(input.areasOfInterest)
-      ? input.areasOfInterest.slice(0, 10)
-      : [],
-  };
+    const supabase = await createClient();
 
-  // Create confirmed student user directly when service role key is available (no email confirmation)
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.NEXT_PUBLIC_SUPABASE_URL) {
-    const adminClient = createSupabaseAdminClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY,
-      { auth: { autoRefreshToken: false, persistSession: false } }
-    );
-    const { error: createErr } = await adminClient.auth.admin.createUser({
-      email: normalizedEmail,
-      password,
-      email_confirm: true,
-      user_metadata: userMetadata,
-    });
+    const userMetadata = {
+      full_name: fullName,
+      department,
+      academic_year: academicYear,
+      areas_of_interest: Array.isArray(input.areasOfInterest)
+        ? input.areasOfInterest.slice(0, 10)
+        : [],
+    };
 
-    if (createErr) {
-      return { success: false, error: createErr.message };
+    // Create confirmed student user directly when service role key is available (no email confirmation)
+    if (process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.NEXT_PUBLIC_SUPABASE_URL) {
+      const adminClient = createSupabaseAdminClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL,
+        process.env.SUPABASE_SERVICE_ROLE_KEY,
+        { auth: { autoRefreshToken: false, persistSession: false } }
+      );
+      const { error: createErr } = await adminClient.auth.admin.createUser({
+        email: normalizedEmail,
+        password,
+        email_confirm: true,
+        user_metadata: userMetadata,
+      });
+
+      if (createErr) {
+        return { success: false, error: createErr.message };
+      }
+
+      const { error: signInErr } = await supabase.auth.signInWithPassword({
+        email: normalizedEmail,
+        password,
+      });
+
+      if (signInErr) {
+        return { success: false, error: signInErr.message };
+      }
+
+      return {
+        success: true,
+        requiresEmailVerification: false,
+        redirectTo: safeNext,
+      };
     }
 
-    const { error: signInErr } = await supabase.auth.signInWithPassword({
+    // Fallback: standard signUp when service role key is not configured
+    const { data, error } = await supabase.auth.signUp({
       email: normalizedEmail,
       password,
+      options: {
+        data: userMetadata,
+        emailRedirectTo,
+      },
     });
 
-    if (signInErr) {
-      return { success: false, error: signInErr.message };
+    if (error) {
+      return { success: false, error: error.message };
+    }
+
+    if (data.session) {
+      return {
+        success: true,
+        requiresEmailVerification: false,
+        redirectTo: safeNext,
+      };
     }
 
     return {
       success: true,
-      requiresEmailVerification: false,
-      redirectTo: safeNext,
+      requiresEmailVerification: true,
     };
-  }
-
-  // Fallback: standard signUp when service role key is not configured
-  const { data, error } = await supabase.auth.signUp({
-    email: normalizedEmail,
-    password,
-    options: {
-      data: userMetadata,
-      emailRedirectTo,
-    },
-  });
-
-  if (error) {
-    return { success: false, error: error.message };
-  }
-
-  if (data.session) {
+  } catch (err) {
+    console.error("Student registration failed:", err);
     return {
-      success: true,
-      requiresEmailVerification: false,
-      redirectTo: safeNext,
+      success: false,
+      error: "Unable to complete registration right now. Please try again later.",
     };
   }
-
-  return {
-    success: true,
-    requiresEmailVerification: true,
-  };
 }
 
 export async function signOutAction() {
-  const supabase = await createClient();
-  await supabase.auth.signOut();
+  if (isSupabaseConfigured()) {
+    try {
+      const supabase = await createClient();
+      await supabase.auth.signOut();
+    } catch {
+      // Ignore sign-out errors and redirect home
+    }
+  }
   redirect("/");
 }

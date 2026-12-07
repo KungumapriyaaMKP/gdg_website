@@ -6,6 +6,7 @@ import {
   cancelSessionRegistration as cancelFn,
   registerForSession as registerFn,
 } from "@/lib/services/sessions";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import { computeSessionLifecycle } from "@/lib/utils/session-helpers";
 
@@ -41,6 +42,10 @@ export async function getSecureMeetingLink(sessionId: string): Promise<{
   platform?: string;
   error?: string;
 }> {
+  if (!isSupabaseConfigured()) {
+    return { success: false, error: "Session service is not configured." };
+  }
+
   const auth = await getAuthContext();
   if (!auth.user) {
     return { success: false, error: "Authentication required to view meeting link." };
